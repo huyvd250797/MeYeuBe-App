@@ -1,4 +1,13 @@
-## V17.22.66 — Weaning Entry & Active Eating UX (2026-11-30)
+## V17.22.67 — Weaning Form Parity & Compact Controls (2026-11-30)
+- Sửa nguyên nhân bố cục Ăn dặm bị vỡ khi form di chuyển từ #careAdd sang modal: CSS từ nay gắn với #careFormCard dùng chung.
+- Đồng nhất điều khiển lượng chuẩn bị và lượng bỏ như form Bé bú: nút trừ, ô số, đơn vị, nút cộng luôn cùng một hàng.
+- Gợi ý nhanh thành chip nhỏ cuộn ngang, hiển thị đúng đơn vị g/ml theo lựa chọn.
+- Nút Bắt đầu ăn dùng viên vàng và kích thước của Bắt đầu bú; Dashboard vẫn giữ trạng thái Đang ăn màu cam.
+- Giữ ngày/giờ bắt đầu-kết thúc, lượng thực ăn tự tính, Thêm thông tin thu gọn và bản ghi cũ.
+- Đã cập nhật boot/cache/metadata lên V17.22.67, bổ sung CSS mới vào Service Worker.
+- Không thay đổi cấu trúc database, không có SQL migration.
+
+## V17.22.67 — Weaning Form Parity & Compact Controls (2026-11-30)
 - Ghi nhận Ăn dặm theo Ngày bắt đầu/Kết thúc, Từ giờ/Đến giờ giống Bé bú.
 - Form gọn: tên món, lượng chuẩn bị, lượng bỏ và lượng thực ăn tự tính; gợi ý nhanh, nút +/-; không nhập nguyên liệu.
 - Trường bữa ăn, phương pháp, phản ứng, biểu hiện chuyển vào mục Thêm thông tin thu gọn.

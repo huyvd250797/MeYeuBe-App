@@ -1,7 +1,7 @@
 {
   "name": "me-yeu-be",
-  "version": "17.22.66",
-  "description": "MeYeuBe — Weaning Entry & Active Eating UX",
+  "version": "17.22.67",
+  "description": "MeYeuBe — Weaning Form Parity & Compact Controls",
   "main": "app.js",
   "directories": {
     "doc": "docs"

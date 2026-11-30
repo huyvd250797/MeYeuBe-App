@@ -1,4 +1,4 @@
-var APP_VERSION="17.22.66";
+var APP_VERSION="17.22.67";
 var KEY='meYeuBePWA_v4';
 function localDateISO(date){
   var d=date||new Date();
@@ -894,7 +894,7 @@ function syncCareNoteCount(){
   out.textContent=String((note.value||'').length)+'/200';
 }
 
-/* V17.22.66: served − discarded = actually consumed; one unit per meal. */
+/* V17.22.67: served − discarded = actually consumed; one unit per meal. */
 function weanAmountValue(id){var el=byId(id);return el&&el.value!==''?Number(el.value):NaN}
 function weanSetPrepared(amount){var n=Math.max(0,Math.min(9999,Number(amount)||0));setValSafe('cWeanPrepared',String(n));updateWeaningPreview()}
 function weanStepPrepared(delta){var n=weanAmountValue('cWeanPrepared');weanSetPrepared(Math.max(0,(Number.isFinite(n)?n:0)+Number(delta||0)))}
@@ -913,6 +913,7 @@ function updateWeaningPreview(){
         '🥣 Bé ăn thực tế '+smartNum(actual,1)+' '+unit+' · Đã bỏ '+smartNum(waste,1)+' '+unit);
   }
   var wasteUnit=byId('weanWasteUnit');if(wasteUnit)wasteUnit.textContent=unit;
+  if(typeof document!=='undefined'&&document.querySelectorAll){document.querySelectorAll('#careDynamicFields .weanPresetUnit').forEach(function(el){el.textContent=unit});}
   var presets=byId('weanPresets');if(presets)presets.querySelectorAll('[data-wean-preset]').forEach(function(el){el.classList.toggle('active',Number(el.getAttribute('data-wean-preset'))===prepared)});
 }
 function weaningDaySummary(db,date){
@@ -982,12 +983,11 @@ function renderCareDynamicFields(type,db){
   }
   else if(type==='weaning') {
     box.innerHTML='<div class="weanForm">'+
-      '<div class="weanSection"><div class="weanHead"><span>🥣</span><div><b>Ghi nhận Ăn dặm</b><small>Nhập lượng chuẩn bị và lượng bỏ — app tự tính bé ăn thực tế.</small></div></div>'+
-      '<label for="cWeanDish">Tên món ăn *</label><input id="cWeanDish" maxlength="120" placeholder="Ví dụ: Cháo bí đỏ" autocomplete="off"></div>'+
-      '<div class="weanSection"><div class="weanTitle">🥣 Bé ăn bao nhiêu? *</div>'+
-      '<div class="weanStepRow"><button type="button" class="weanStepBtn" onclick="weanStepPrepared(-10)" aria-label="Giảm lượng chuẩn bị">−</button><input id="cWeanPrepared" type="number" inputmode="decimal" min="0" max="9999" step="0.1" placeholder="Ví dụ: 60" oninput="updateWeaningPreview()"><select id="cWeanUnit" onchange="updateWeaningPreview()" aria-label="Đơn vị"><option value="g">g</option><option value="ml">ml</option></select><button type="button" class="weanStepBtn weanPlus" onclick="weanStepPrepared(10)" aria-label="Tăng lượng chuẩn bị">＋</button></div>'+
-      '<div id="weanPresets" class="weanPresets"><span>Gợi ý nhanh</span>'+[30,50,60,80,100,120].map(function(n){return '<button type="button" data-wean-preset="'+n+'" onclick="weanSetPrepared('+n+')">'+n+'</button>'}).join('')+'</div>'+
-      '<label for="cWeanDiscarded">Bé bỏ bao nhiêu?</label><div class="weanStepRow weanWasteRow"><button type="button" class="weanStepBtn" onclick="weanStepDiscarded(-5)" aria-label="Giảm lượng bỏ">−</button><input id="cWeanDiscarded" type="number" inputmode="decimal" min="0" max="9999" step="0.1" value="0" oninput="updateWeaningPreview()"><span class="weanUnitText" id="weanWasteUnit">cùng đơn vị</span><button type="button" class="weanStepBtn" onclick="weanStepDiscarded(5)" aria-label="Tăng lượng bỏ">＋</button></div>'+
+      '<div class="weanSection weanDishSection"><label for="cWeanDish">Tên món ăn *</label><input id="cWeanDish" maxlength="120" placeholder="Ví dụ: Cháo bí đỏ" autocomplete="off"></div>'+
+      '<div class="weanSection"><div class="weanTitle">🥣 Bé ăn bao nhiêu? *</div><p class="weanHelper">Nhập lượng chuẩn bị, sau đó nhập lượng bé bỏ. Ứng dụng tự tính thực ăn.</p>'+
+      '<div class="weanStepRow"><button type="button" class="weanStepBtn weanMinus" onclick="weanStepPrepared(-10)" aria-label="Giảm lượng chuẩn bị">−</button><input id="cWeanPrepared" type="number" inputmode="decimal" min="0" max="9999" step="0.1" placeholder="Ví dụ: 60" oninput="updateWeaningPreview()"><select id="cWeanUnit" onchange="updateWeaningPreview()" aria-label="Đơn vị"><option value="g">g</option><option value="ml">ml</option></select><button type="button" class="weanStepBtn weanPlus" onclick="weanStepPrepared(10)" aria-label="Tăng lượng chuẩn bị">＋</button></div>'+
+      '<div id="weanPresets" class="weanPresets"><span>Gợi ý nhanh</span>'+[30,50,60,80,100,120].map(function(n){return '<button type="button" data-wean-preset="'+n+'" onclick="weanSetPrepared('+n+')">'+n+' <span class="weanPresetUnit">g</span></button>'}).join('')+'</div>'+
+      '<label for="cWeanDiscarded">Bé bỏ bao nhiêu?</label><div class="weanStepRow weanWasteRow"><button type="button" class="weanStepBtn weanMinus" onclick="weanStepDiscarded(-5)" aria-label="Giảm lượng bỏ">−</button><input id="cWeanDiscarded" type="number" inputmode="decimal" min="0" max="9999" step="0.1" value="0" oninput="updateWeaningPreview()"><span class="weanUnitText" id="weanWasteUnit">cùng đơn vị</span><button type="button" class="weanStepBtn weanPlus" onclick="weanStepDiscarded(5)" aria-label="Tăng lượng bỏ">＋</button></div>'+
       '<label for="cWeanConsumed">Bé ăn thực tế · Tự tính</label><input id="cWeanConsumed" class="weanActual" type="number" readonly placeholder="Tự tính: chuẩn bị − đã bỏ">'+
       '<div id="weanAmountPreview" class="weanAmountPreview" role="status" aria-live="polite">Nhập lượng chuẩn bị để tính lượng bé ăn thực tế.</div></div>'+
       '<details class="weanOptional" id="weanOptional"><summary>＋ Thêm thông tin <small>(không bắt buộc)</small></summary><div class="weanOptionalBody">'+
@@ -1003,7 +1003,7 @@ function renderCareDynamicFields(type,db){
   else if(type==='spitup') box.innerHTML='<div class="row3"><div><label>Mức độ *</label><select id="cSpitupLevel"><option value="Ít">Ít</option><option value="Vừa">Vừa</option><option value="Nhiều">Nhiều</option></select></div><div><label>Sau bú (phút)</label><input id="cSpitupAfter" type="number" min="0" step="1" placeholder="Ví dụ: 15"></div><div><label>Dạng</label><select id="cSpitupType"><option value="Trớ">Trớ</option><option value="Nôn">Nôn</option></select></div></div>';
   ['cTimeFrom','cTimeTo','cDate','cEndDate'].forEach(function(id){var el=byId(id);if(el&&!el.__careSync){el.addEventListener('change',function(){syncCareDurationPreview();if((window.__careSelectedType||'')==='pump'){pumpApplyDefaultFridge24(true);syncPumpUI();}});el.__careSync=true}});syncCareDurationPreview();
 }
-/* V17.22.66 · Local timer for an unfinished weaning session. Does not write an
+/* V17.22.67 · Local timer for an unfinished weaning session. Does not write an
    incomplete care event to Cloud; saving remains an explicit action. */
 var WEAN_TIMER_KEY='meYeuBeWeaningTimer_v1';
 function weaningTimerTarget(){try{return mybDataClient.target(loadCloudConfig())}catch(e){return ''}}
@@ -1034,7 +1034,7 @@ function renderCareTimerState(){
   var selected=window.__careSelectedType||'feed';
   if(selected==='weaning'){
     box.classList.remove('hidden');box.setAttribute('aria-hidden','false');var t=loadWeaningTimer();
-    if(!t){box.innerHTML='<div class="careTimerInline careTimerIdle"><button type="button" class="weanTimerStart" onclick="startWeaningTimer()">⏱ Bắt đầu ăn</button></div>';return}
+    if(!t){box.innerHTML='<div class="careTimerInline careTimerIdle"><button type="button" class="feedTimerStart weanTimerStart" onclick="startWeaningTimer()"><span>⏱</span><b>Bắt đầu ăn</b></button></div>';return}
     var seconds=Math.max(0,Math.floor((Date.now()-new Date(t.startedAt).getTime())/1000));
     box.innerHTML='<div class="careTimerInline weanTimerRunning"><b>🥣 Đang ăn</b><span>'+fmtHHMMSSDuration(seconds)+'</span><button type="button" onclick="stopWeaningTimer()">Kết thúc</button><button type="button" class="secondary" onclick="cancelWeaningTimer()">Hủy</button></div>';return;
   }
@@ -1051,7 +1051,7 @@ function resetCareForm(){setValSafe('careEditIndex','');setValSafe('careLinkedBa
 function minutesBetweenTimes(f,t){if(!f||!t)return 0;var a=f.split(':').map(Number),b=t.split(':').map(Number);var m1=a[0]*60+a[1],m2=b[0]*60+b[1];if(m2<m1)m2+=1440;return Math.max(0,m2-m1)}
 function fmtMinutes(min){min=Math.round(min||0);var h=Math.floor(min/60),m=min%60;return h? h+'h'+String(m).padStart(2,'0') : m+' phút'}
 function newCareId(prefix){return (prefix||'CE')+'_'+Date.now()+'_'+Math.random().toString(16).slice(2,7)}
-/* V17.22.66 — Unified bottle capacity warning for the pump form and server rejection. */
+/* V17.22.67 — Unified bottle capacity warning for the pump form and server rejection. */
 function mybPumpCapacityMessage(container, amount){
   if(!container||container.kind!=='binh')return '';
   var stored=(container.capacity!==undefined&&container.capacity!==null)?container.capacity:container.capacityMl;
@@ -4359,7 +4359,7 @@ function loadPushConfig(){
 function savePushConfig(cfg){
   localStorage.setItem(PUSH_CFG_KEY,JSON.stringify(cfg||loadPushConfig()));
 }
-// V17.22.66: keep a bounded, redacted diagnostic journal on this device.
+// V17.22.67: keep a bounded, redacted diagnostic journal on this device.
 // Do not store subscriptions, tokens, endpoint, VAPID keys, or raw HTTP response bodies.
 var PUSH_DIAG_KEY='meYeuBePushDiagnostics_v1764';
 function pushSafeLogText(message){
@@ -4393,7 +4393,7 @@ function pushLog(message,type){
 async function copyPushDiagnostics(){
   var entries=pushDiagnosticEntries();
   if(!entries.length){pushLog('Chưa có nhật ký để sao chép.','info');return}
-  var txt='MeYeuBe Push Diagnostics V17.22.66\n'+entries.map(function(e){return '['+e.time+'] ['+e.level+'] '+e.message}).join('\n');
+  var txt='MeYeuBe Push Diagnostics V17.22.67\n'+entries.map(function(e){return '['+e.time+'] ['+e.level+'] '+e.message}).join('\n');
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(txt);
     else{
