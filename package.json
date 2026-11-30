@@ -1,7 +1,7 @@
 {
   "name": "me-yeu-be",
-  "version": "17.22.65",
-  "description": "MeYeuBe — Weaning Journal and Dashboard Statistics",
+  "version": "17.22.66",
+  "description": "MeYeuBe — Weaning Entry & Active Eating UX",
   "main": "app.js",
   "directories": {
     "doc": "docs"

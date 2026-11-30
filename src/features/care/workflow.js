@@ -20,7 +20,7 @@
  function stash(){return false}
  function begin(nav){var meta=mybCareUi.session();active={target:target(),key:contextKey(meta,kind()),origin:nav||origin(),submitted:null};var box=el('careFormNotice');if(box)box.hidden=true;review();syncPending()}
  function clearActive(){active=null;var box=el('careFormNotice');if(box)box.hidden=true}
- function committed(r){var timer=loadCareTimer();if(timer&&r&&r.event&&r.event.id===timer.operationEventId){saveCareTimer(null);closeFeedDonePopup()}var nav=active&&clone(active.origin);clearActive();renderIndex();syncPending();return nav}
+ function committed(r){if(r&&r.event&&r.event.type==='weaning'&&typeof saveWeaningTimer==='function')saveWeaningTimer(null);var timer=loadCareTimer();if(timer&&r&&r.event&&r.event.id===timer.operationEventId){saveCareTimer(null);closeFeedDonePopup()}var nav=active&&clone(active.origin);clearActive();renderIndex();syncPending();return nav}
  function restoreOrigin(nav){if(!nav)return false;var token;w.__careFormReturnContext=null;(nav.filters||[]).forEach(function(f){if(el(f.id))el(f.id).value=f.value});if(el(nav.page))showPage(nav.page);else showPage('careTimeline');if(nav.detail)renderCareStatDetail(nav.detail.type,nav.detail.date);token=++navigation;function scroll(){if(token!==navigation)return;w.scrollTo(nav.x||0,nav.y||0);(nav.scroll||[]).forEach(function(s){var n=el(s.id);if(n){n.scrollTop=s.top;n.scrollLeft=s.left}});var detail=document.querySelector('#careDetailOverlay .careDetailScroll');if(detail&&nav.detail)detail.scrollTop=nav.detailScroll||0}scroll();requestAnimationFrame(function(){requestAnimationFrame(scroll)});return true}
  function model(){var type=kind(),source=val('cFeedSource'),requested=Number(val('cAmount')),sources=milkFeedSourcesState(),total=sources.reduce(function(n,s){return n+Number(s.usedMl||0)},0),waste=Number(val('cFeedWasteMl')||0),issues=[],rows=[];
   if(type==='feed'&&source==='stored'){
@@ -31,12 +31,12 @@
    sources.forEach(function(s){var b=(load().milkInventory||[]).find(function(b){return b.id===s.bagId}),max=b?mybMilkSelection.capacity(b):0;if(!Number.isFinite(Number(s.usedMl))||Number(s.usedMl)<=0||!b||Number(s.usedMl)>max)issues.push('Nguồn '+(b?milkBagDisplayId(b):s.bagId)+' không còn đủ hoặc không còn khả dụng.');if(s.remainderAction==='discard'&&b)rows.push(['Hủy thêm phần còn lại trong '+milkBagDisplayId(b),Math.max(0,max-Number(s.usedMl))+' ml'])});
   }else if(type==='pump'){rows.push(['Lượng hút',val('cAmount')+' ml'],['Bình/túi',(load().milkContainers||[]).find(function(c){return c.id===val('cContainerId')})?.name||'Chưa chọn'],['Bảo quản',isNewPumpForm()?'Ngăn mát':val('cStorage')||'Chưa chọn']);var old=mybCareUi.editing(),bag=old&&(load().milkInventory||[]).find(function(b){return b.id===old.linkedBagId});if(bag&&requested<Number(bag.amount)-Number(bag.remaining))issues.push('Lượng hút không được nhỏ hơn lượng sữa đã sử dụng.');var container=(load().milkContainers||[]).find(function(c){return String(c.id)===String(val('cContainerId'))});if(typeof mybPumpCapacityMessage==='function'){var capWarning=mybPumpCapacityMessage(container,requested);if(capWarning)issues.push(capWarning)}}
   if(type==='weaning'){
-   var prepared=Number(val('cWeanPrepared')),consumed=Number(val('cWeanConsumed')),
+   var prepared=Number(val('cWeanPrepared')),discarded=Number(val('cWeanDiscarded')||0),consumed=Number(val('cWeanConsumed')),
        unit=val('cWeanUnit')||'g',dish=val('cWeanDish').trim();
    if(dish)rows.push(['Món ăn',dish]);
    if(val('cWeanPrepared')!==''&&val('cWeanConsumed')!==''){
-    rows.push(['Đã ăn',consumed+' '+unit],['Còn lại',Math.max(0,prepared-consumed)+' '+unit]);
-    if(!Number.isFinite(prepared)||!Number.isFinite(consumed)||prepared<=0||consumed<0||consumed>prepared)issues.push('Lượng ăn phải từ 0 đến lượng chuẩn bị.');
+    rows.push(['Đã chuẩn bị',prepared+' '+unit],['Bé bỏ',discarded+' '+unit],['Đã ăn thực tế',consumed+' '+unit]);
+    if(!Number.isFinite(prepared)||!Number.isFinite(discarded)||!Number.isFinite(consumed)||prepared<=0||discarded<0||discarded>prepared||Math.abs(consumed-(prepared-discarded))>0.11)issues.push('Lượng bỏ phải từ 0 đến lượng chuẩn bị.');
    }
   }
   return {rows:rows,issues:Array.from(new Set(issues))}}

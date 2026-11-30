@@ -1,0 +1,32 @@
+/* V17.22.66 — streamlined weaning entry. Respect existing 20 seasonal themes. */
+#careAdd .weanForm{gap:12px}
+#careAdd .weanSection{padding:15px;border-radius:20px}
+#careAdd .weanHead{margin-bottom:7px}
+#careAdd .weanStepRow{display:grid;grid-template-columns:52px minmax(0,1fr) 75px 52px;align-items:center;gap:8px;margin:8px 0 4px;min-width:0}
+#careAdd .weanStepRow>input{min-width:0;height:58px;text-align:center;font-weight:900;font-size:23px!important;background:var(--soft,#1a2332)!important;padding:8px!important}
+#careAdd .weanStepRow>select{height:58px;min-width:0;text-align:center;padding:9px!important;font-weight:850}
+#careAdd .weanStepBtn{display:flex;align-items:center;justify-content:center;width:52px!important;min-width:0!important;height:58px!important;padding:0!important;border-radius:17px!important;background:rgba(160,171,195,.13)!important;color:var(--text)!important;font-size:28px!important;font-weight:950!important}
+#careAdd .weanStepBtn.weanPlus{background:linear-gradient(135deg,#f8b85d,#e9923a)!important;color:#312011!important}
+#careAdd .weanPresets{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:9px 0 5px;max-width:100%}
+#careAdd .weanPresets>span{font-size:12px;font-weight:750;color:var(--muted);flex:none;white-space:nowrap}
+#careAdd .weanPresets button{width:auto!important;flex:none;min-width:58px!important;padding:9px 12px!important;border-radius:13px!important;font-size:13px!important;font-weight:900!important;background:rgba(255,167,85,.09)!important;border:1px solid rgba(241,157,62,.3)!important;color:var(--text)!important}
+#careAdd .weanPresets button.active{background:rgba(241,157,62,.25)!important;border-color:#e99542!important}
+#careAdd .weanWasteRow{grid-template-columns:52px minmax(0,1fr) 96px 52px}
+#careAdd .weanWasteRow .weanUnitText{font-size:11px;line-height:1.2;color:var(--muted);text-align:center}
+#careAdd input.weanActual{background:rgba(249,170,72,.12)!important;border-color:rgba(240,156,60,.36)!important;color:var(--text)!important;font-size:22px!important;font-weight:950!important}
+#careAdd .weanAmountPreview{background:rgba(234,146,55,.12);border-color:rgba(234,146,55,.3);margin-top:10px}
+#careAdd .weanOptional{padding:0!important;border-radius:19px;overflow:hidden;border:1px solid var(--line);background:rgba(250,172,88,.06)}
+#careAdd .weanOptional>summary{padding:16px;list-style:none;cursor:pointer;font-weight:900;color:var(--text);display:flex;align-items:center;gap:8px}
+#careAdd .weanOptional>summary::-webkit-details-marker{display:none}
+#careAdd .weanOptional summary small{font-size:12px;color:var(--muted);font-weight:600}
+#careAdd .weanOptionalBody{padding:0 16px 16px;display:grid;gap:5px}
+#careAdd .weanOptionalBody label{margin-top:8px}
+#careAdd .weanTimerStart{background:linear-gradient(130deg,#f4b15d,#eb923a)!important;border:1px solid rgba(249,178,88,.55)!important;color:#38220b!important;border-radius:14px!important;padding:12px 22px!important;font-size:14px!important;font-weight:900!important;width:auto!important}
+#careAdd .weanTimerRunning{background:rgba(246,156,55,.13)!important;border:1px solid rgba(246,156,55,.42)!important;border-radius:17px;padding:8px 10px;display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;min-height:48px}
+#careAdd .weanTimerRunning b{color:#e68a2c;font-size:13px;white-space:nowrap}
+#careAdd .weanTimerRunning span{color:var(--text);font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;flex:1}
+#careAdd .weanTimerRunning button{width:auto!important;min-width:0!important;font-size:12px!important;padding:8px 10px!important;border-radius:12px!important}
+.babyDashCommand .bcStatus.bcStatusEating{background:rgba(241,151,46,.16)!important;border:1px solid rgba(242,151,42,.45)!important;color:#bc701f!important;box-shadow:none!important}
+[data-theme="dark"] .babyDashCommand .bcStatus.bcStatusEating{background:rgba(242,150,42,.23)!important;color:#ffc47c!important;border-color:rgba(243,163,70,.52)!important}
+.babyDashCommand .bcStatus.bcStatusEating #bcSleepElapsed{font-variant-numeric:tabular-nums}
+@media(max-width:390px){#careAdd .weanStepRow{grid-template-columns:40px minmax(0,1fr) 65px 40px;gap:5px}#careAdd .weanWasteRow{grid-template-columns:40px minmax(0,1fr) 75px 40px}#careAdd .weanStepBtn{width:40px!important;height:54px!important}#careAdd .weanStepRow>input,#careAdd .weanStepRow>select{height:54px!important}#careAdd .weanTimerRunning button{padding:8px!important}}

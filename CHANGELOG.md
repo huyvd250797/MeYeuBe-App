@@ -1,3 +1,10 @@
+## V17.22.66 — Weaning Entry & Active Eating UX (2026-11-30)
+- Ghi nhận Ăn dặm theo Ngày bắt đầu/Kết thúc, Từ giờ/Đến giờ giống Bé bú.
+- Form gọn: tên món, lượng chuẩn bị, lượng bỏ và lượng thực ăn tự tính; gợi ý nhanh, nút +/-; không nhập nguyên liệu.
+- Trường bữa ăn, phương pháp, phản ứng, biểu hiện chuyển vào mục Thêm thông tin thu gọn.
+- Timer Bắt đầu ăn/Kết thúc ăn; trạng thái Dashboard Đang ăn màu cam; không tự ghi nhật ký khi chưa bấm Lưu.
+- Tương thích bản ghi ăn dặm cũ, giữ các chỉ số khác và 20 chủ đề; không thay đổi schema database.
+
 ## V17.22.65 — Weaning Journal & Dashboard Statistics (2026-11-30)
 - Thêm loại chăm sóc 🥣 Ăn dặm trong form, Timeline, thống kê và cấu hình Dashboard; hỗ trợ chọn làm card nổi bật duy nhất.
 - Lưu bữa, món, nguyên liệu, phương pháp, lượng chuẩn bị/đã ăn, lượng còn thừa, phản ứng, biểu hiện, ghi chú qua care_events/extra JSONB và API ghi nhận hiện có.

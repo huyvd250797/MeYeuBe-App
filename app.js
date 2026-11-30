@@ -1,4 +1,4 @@
-var APP_VERSION="17.22.65";
+var APP_VERSION="17.22.66";
 var KEY='meYeuBePWA_v4';
 function localDateISO(date){
   var d=date||new Date();
@@ -555,13 +555,13 @@ function syncCareFormChromeForType(type){
      Các loại Hút sữa/Ngủ/Thuốc/Tã... không còn hiển thị Timer để tránh rối giao diện. */
   var notice=byId('careFormLinkNotice');if(notice)notice.classList.toggle('hidden',!(type==='feed'||type==='pump'));
   var timerBox=byId('careTimerBox');if(timerBox){
-    timerBox.classList.toggle('hidden',type!=='feed');
-    timerBox.setAttribute('aria-hidden',type==='feed'?'false':'true');
+    timerBox.classList.toggle('hidden',type!=='feed'&&type!=='weaning');
+    timerBox.setAttribute('aria-hidden',(type==='feed'||type==='weaning')?'false':'true');
   }
   try{renderCareTimerState()}catch(e){}
 }
 function syncCareDateTimeRowsForType(type){
-  var isDiaper=type==='diaper'||type==='weaning';
+  var isDiaper=type==='diaper';
   var endRow=byId('careEndTimeRow'),durRow=byId('careDurationRow'),dateLabel=byId('cDateLabel'),timeLabel=byId('cTimeFromLabel');
   if(endRow)endRow.classList.toggle('hidden',isDiaper);
   if(durRow)durRow.classList.toggle('hidden',isDiaper);
@@ -580,7 +580,7 @@ function syncCareNoteCollapse(type){
   var body=byId('careNoteBody'),toggle=byId('careNoteToggle');
   if(!body||!toggle)return;
   var hasNote=!!(byId('cNote')&&byId('cNote').value.trim());
-  var collapse=type==='diaper'&&!hasNote;
+  var collapse=(type==='diaper'||type==='weaning')&&!hasNote;
   body.classList.toggle('hidden',collapse);
   toggle.classList.toggle('hidden',!collapse);
   if(typeof syncCareNoteCount==='function')syncCareNoteCount();
@@ -894,17 +894,26 @@ function syncCareNoteCount(){
   out.textContent=String((note.value||'').length)+'/200';
 }
 
+/* V17.22.66: served − discarded = actually consumed; one unit per meal. */
+function weanAmountValue(id){var el=byId(id);return el&&el.value!==''?Number(el.value):NaN}
+function weanSetPrepared(amount){var n=Math.max(0,Math.min(9999,Number(amount)||0));setValSafe('cWeanPrepared',String(n));updateWeaningPreview()}
+function weanStepPrepared(delta){var n=weanAmountValue('cWeanPrepared');weanSetPrepared(Math.max(0,(Number.isFinite(n)?n:0)+Number(delta||0)))}
+function weanStepDiscarded(delta){var n=weanAmountValue('cWeanDiscarded');setValSafe('cWeanDiscarded',String(Math.max(0,(Number.isFinite(n)?n:0)+Number(delta||0))));updateWeaningPreview()}
 function updateWeaningPreview(){
-  var prepared=Number((byId('cWeanPrepared')&&byId('cWeanPrepared').value)||0);
-  var consumed=Number((byId('cWeanConsumed')&&byId('cWeanConsumed').value)||0);
+  var prepared=weanAmountValue('cWeanPrepared'),waste=weanAmountValue('cWeanDiscarded');
+  if(!Number.isFinite(waste))waste=0;
   var unit=(byId('cWeanUnit')&&byId('cWeanUnit').value)||'g';
-  var target=byId('weanAmountPreview');if(!target)return;
-  var ready=byId('cWeanPrepared')&&byId('cWeanPrepared').value!==''&&byId('cWeanConsumed')&&byId('cWeanConsumed').value!=='';
-  target.classList.toggle('warn',Boolean(ready&&(consumed>prepared||prepared<=0||consumed<0)));
-  target.textContent=!ready?'Nhập lượng chuẩn bị và lượng đã ăn để tính phần còn thừa.':
-    (consumed>prepared?'Lượng đã ăn không được vượt lượng chuẩn bị.':
-    (prepared<=0||consumed<0?'Vui lòng nhập lượng hợp lệ.':
-      'Đã ăn '+smartNum(consumed,1)+' '+unit+' · Còn thừa '+smartNum(prepared-consumed,1)+' '+unit));
+  var valid=Number.isFinite(prepared)&&prepared>0&&prepared<=9999&&waste>=0&&waste<=prepared;
+  var actual=valid?Math.max(0,Math.round((prepared-waste)*10)/10):NaN;
+  var field=byId('cWeanConsumed');if(field)field.value=valid?String(actual):'';
+  var target=byId('weanAmountPreview');if(target){
+    target.classList.toggle('warn',Number.isFinite(prepared)&&(!valid));
+    target.textContent=!Number.isFinite(prepared)?'Nhập lượng chuẩn bị để app tự tính lượng bé đã ăn.':
+      (!valid?'Lượng bỏ không được vượt lượng chuẩn bị.':
+        '🥣 Bé ăn thực tế '+smartNum(actual,1)+' '+unit+' · Đã bỏ '+smartNum(waste,1)+' '+unit);
+  }
+  var wasteUnit=byId('weanWasteUnit');if(wasteUnit)wasteUnit.textContent=unit;
+  var presets=byId('weanPresets');if(presets)presets.querySelectorAll('[data-wean-preset]').forEach(function(el){el.classList.toggle('active',Number(el.getAttribute('data-wean-preset'))===prepared)});
 }
 function weaningDaySummary(db,date){
   var sum={count:0,prepared:{g:0,ml:0},consumed:{g:0,ml:0},leftover:{g:0,ml:0},liked:0,rejected:0};
@@ -973,51 +982,76 @@ function renderCareDynamicFields(type,db){
   }
   else if(type==='weaning') {
     box.innerHTML='<div class="weanForm">'+
-      '<div class="weanSection"><div class="weanHead"><span>🥣</span><div><b>Nhật ký ăn dặm</b><small>Ghi nhận lượng thực tế, không áp chỉ tiêu mặc định.</small></div></div>'+
-      '<div class="row"><div><label for="cWeanMeal">Bữa ăn *</label><select id="cWeanMeal"><option value="Sáng">Bữa sáng</option><option value="Trưa">Bữa trưa</option><option value="Chiều">Bữa chiều</option><option value="Tối">Bữa tối</option><option value="Phụ">Bữa phụ</option></select></div><div><label for="cWeanMethod">Phương pháp</label><select id="cWeanMethod"><option value="Truyền thống">Truyền thống</option><option value="BLW">BLW</option><option value="Kết hợp">Kết hợp</option></select></div></div>'+
-      '<label for="cWeanDish">Tên món ăn *</label><input id="cWeanDish" maxlength="120" placeholder="Ví dụ: Bí đỏ nghiền" autocomplete="off">'+
-      '<label for="cWeanIngredients">Nguyên liệu</label><textarea id="cWeanIngredients" rows="2" maxlength="500" placeholder="Ví dụ: Bí đỏ, nước dùng (ngăn cách bằng dấu phẩy)"></textarea></div>'+
-      '<div class="weanSection"><div class="weanTitle">⚖️ Lượng ăn</div><div class="weanAmountGrid">'+
-      '<div><label for="cWeanPrepared">Đã chuẩn bị *</label><input id="cWeanPrepared" type="number" inputmode="decimal" min="0.1" max="9999" step="0.1" placeholder="Ví dụ: 60" oninput="updateWeaningPreview()"></div>'+
-      '<div><label for="cWeanConsumed">Bé đã ăn *</label><input id="cWeanConsumed" type="number" inputmode="decimal" min="0" max="9999" step="0.1" placeholder="Ví dụ: 45" oninput="updateWeaningPreview()"></div>'+
-      '<div><label for="cWeanUnit">Đơn vị chung</label><select id="cWeanUnit" onchange="updateWeaningPreview()"><option value="g">g</option><option value="ml">ml</option></select></div></div>'+
-      '<div id="weanAmountPreview" class="weanAmountPreview" role="status" aria-live="polite">Nhập lượng chuẩn bị và lượng đã ăn để tính phần còn thừa.</div>'+ 
-      '<p class="weanHint">Một bữa dùng cùng một đơn vị cho lượng chuẩn bị, đã ăn và còn thừa. App không cộng g và ml thành một tổng.</p></div>'+
-      '<div class="weanSection"><div class="weanTitle">💗 Phản ứng của bé</div>'+ 
-      '<div class="row"><div><label for="cWeanReaction">Mức độ chấp nhận</label><select id="cWeanReaction"><option value="Thích">Thích</option><option value="Bình thường" selected>Bình thường</option><option value="Không thích">Không thích</option><option value="Từ chối">Từ chối ăn</option></select></div><div><label for="cWeanSymptoms">Biểu hiện sau ăn</label><select id="cWeanSymptoms"><option value="">Không ghi nhận</option><option value="Bình thường">Bình thường</option><option value="Nôn / trớ">Nôn / trớ</option><option value="Nổi mẩn">Nổi mẩn</option><option value="Tiêu chảy">Tiêu chảy</option><option value="Khác">Khác (ghi chú bên dưới)</option></select></div></div>'+
-      '<p class="weanHint">Nếu có triệu chứng đáng lo ngại, liên hệ cơ sở y tế. Ghi nhận phản ứng không thay thế chẩn đoán.</p>'+ 
-      '<p class="weanHint">📷 Có thể đính kèm ảnh bữa ăn từ <b>Nhật ký chăm sóc → ⋯ → Thêm ảnh</b> sau khi lưu.</p></div></div>';
+      '<div class="weanSection"><div class="weanHead"><span>🥣</span><div><b>Ghi nhận Ăn dặm</b><small>Nhập lượng chuẩn bị và lượng bỏ — app tự tính bé ăn thực tế.</small></div></div>'+
+      '<label for="cWeanDish">Tên món ăn *</label><input id="cWeanDish" maxlength="120" placeholder="Ví dụ: Cháo bí đỏ" autocomplete="off"></div>'+
+      '<div class="weanSection"><div class="weanTitle">🥣 Bé ăn bao nhiêu? *</div>'+
+      '<div class="weanStepRow"><button type="button" class="weanStepBtn" onclick="weanStepPrepared(-10)" aria-label="Giảm lượng chuẩn bị">−</button><input id="cWeanPrepared" type="number" inputmode="decimal" min="0" max="9999" step="0.1" placeholder="Ví dụ: 60" oninput="updateWeaningPreview()"><select id="cWeanUnit" onchange="updateWeaningPreview()" aria-label="Đơn vị"><option value="g">g</option><option value="ml">ml</option></select><button type="button" class="weanStepBtn weanPlus" onclick="weanStepPrepared(10)" aria-label="Tăng lượng chuẩn bị">＋</button></div>'+
+      '<div id="weanPresets" class="weanPresets"><span>Gợi ý nhanh</span>'+[30,50,60,80,100,120].map(function(n){return '<button type="button" data-wean-preset="'+n+'" onclick="weanSetPrepared('+n+')">'+n+'</button>'}).join('')+'</div>'+
+      '<label for="cWeanDiscarded">Bé bỏ bao nhiêu?</label><div class="weanStepRow weanWasteRow"><button type="button" class="weanStepBtn" onclick="weanStepDiscarded(-5)" aria-label="Giảm lượng bỏ">−</button><input id="cWeanDiscarded" type="number" inputmode="decimal" min="0" max="9999" step="0.1" value="0" oninput="updateWeaningPreview()"><span class="weanUnitText" id="weanWasteUnit">cùng đơn vị</span><button type="button" class="weanStepBtn" onclick="weanStepDiscarded(5)" aria-label="Tăng lượng bỏ">＋</button></div>'+
+      '<label for="cWeanConsumed">Bé ăn thực tế · Tự tính</label><input id="cWeanConsumed" class="weanActual" type="number" readonly placeholder="Tự tính: chuẩn bị − đã bỏ">'+
+      '<div id="weanAmountPreview" class="weanAmountPreview" role="status" aria-live="polite">Nhập lượng chuẩn bị để tính lượng bé ăn thực tế.</div></div>'+
+      '<details class="weanOptional" id="weanOptional"><summary>＋ Thêm thông tin <small>(không bắt buộc)</small></summary><div class="weanOptionalBody">'+
+      '<label for="cWeanMeal">Bữa ăn</label><select id="cWeanMeal"><option value="Sáng">Bữa sáng</option><option value="Trưa">Bữa trưa</option><option value="Chiều">Bữa chiều</option><option value="Tối">Bữa tối</option><option value="Phụ">Bữa phụ</option></select>'+
+      '<label for="cWeanMethod">Phương pháp</label><select id="cWeanMethod"><option value="Truyền thống">Truyền thống</option><option value="BLW">BLW</option><option value="Kết hợp">Kết hợp</option></select>'+
+      '<label for="cWeanReaction">Phản ứng của bé</label><select id="cWeanReaction"><option value="Bình thường">Bình thường</option><option value="Thích">Thích</option><option value="Không thích">Không thích</option><option value="Từ chối">Từ chối ăn</option></select>'+
+      '<label for="cWeanSymptoms">Biểu hiện sau ăn</label><select id="cWeanSymptoms"><option value="">Không ghi nhận</option><option value="Bình thường">Bình thường</option><option value="Nôn / trớ">Nôn / trớ</option><option value="Nổi mẩn">Nổi mẩn</option><option value="Tiêu chảy">Tiêu chảy</option><option value="Khác">Khác (ghi chú bên dưới)</option></select>'+
+      '<p class="weanHint">Ghi nhận phản ứng chỉ phục vụ theo dõi, không thay thế chẩn đoán y tế.</p></div></details></div>';
+    updateWeaningPreview();
   }
   else if(type==='medicine') box.innerHTML='<div class="row3"><div><label>Tên thuốc / vitamin *</label><input id="cMedicineName" placeholder="Ví dụ: Vitamin D3"></div><div><label>Liều lượng *</label><input id="cMedicineDose" type="number" min="0" step="0.1" placeholder="Ví dụ: 1"></div><div><label>Đơn vị</label><input id="cMedicineUnit" placeholder="giọt / ml / viên"></div></div>';
   else if(type==='temperature') box.innerHTML='<div class="row"><div><label>Nhiệt độ (°C) *</label><input id="cTemperature" type="number" min="30" max="45" step="0.1" placeholder="Ví dụ: 37.2"></div><div><label>Vị trí đo</label><select id="cTemperatureSite"><option value="Nách">Nách</option><option value="Trán">Trán</option><option value="Tai">Tai</option><option value="Miệng">Miệng</option><option value="Hậu môn">Hậu môn</option></select></div></div>';
   else if(type==='spitup') box.innerHTML='<div class="row3"><div><label>Mức độ *</label><select id="cSpitupLevel"><option value="Ít">Ít</option><option value="Vừa">Vừa</option><option value="Nhiều">Nhiều</option></select></div><div><label>Sau bú (phút)</label><input id="cSpitupAfter" type="number" min="0" step="1" placeholder="Ví dụ: 15"></div><div><label>Dạng</label><select id="cSpitupType"><option value="Trớ">Trớ</option><option value="Nôn">Nôn</option></select></div></div>';
   ['cTimeFrom','cTimeTo','cDate','cEndDate'].forEach(function(id){var el=byId(id);if(el&&!el.__careSync){el.addEventListener('change',function(){syncCareDurationPreview();if((window.__careSelectedType||'')==='pump'){pumpApplyDefaultFridge24(true);syncPumpUI();}});el.__careSync=true}});syncCareDurationPreview();
 }
+/* V17.22.66 · Local timer for an unfinished weaning session. Does not write an
+   incomplete care event to Cloud; saving remains an explicit action. */
+var WEAN_TIMER_KEY='meYeuBeWeaningTimer_v1';
+function weaningTimerTarget(){try{return mybDataClient.target(loadCloudConfig())}catch(e){return ''}}
+function loadWeaningTimer(){try{var v=JSON.parse(localStorage.getItem(WEAN_TIMER_KEY)||'null');if(v&&v.target&&weaningTimerTarget()&&v.target!==weaningTimerTarget())return null;return v&&v.startedAt?v:null}catch(e){return null}}
+function saveWeaningTimer(t){try{if(t)localStorage.setItem(WEAN_TIMER_KEY,JSON.stringify(t));else localStorage.removeItem(WEAN_TIMER_KEY)}catch(e){}renderCareTimerState()}
+function weanApplyTimerStart(t){if(!t)return;var d=new Date(t.startedAt);if(isNaN(d.getTime()))return;setValSafe('cDate',localDateISO(d));setValSafe('cEndDate',localDateISO(d));setValSafe('cTimeFrom',String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));setValSafe('cTimeTo','');syncCareDurationPreview()}
+function startWeaningTimer(){
+  if(byId('careEditIndex')&&byId('careEditIndex').value!==''){showToast('Timer chỉ dùng cho bữa ăn mới.','warn');return}
+  if(loadCareTimer()&&loadCareTimer().type==='feed'){showToast('Đang có cữ bú chưa kết thúc. Vui lòng kết thúc cữ bú trước.','warn');return}
+  if(loadWeaningTimer()){showToast('Bữa ăn đã bắt đầu.','warn');return}
+  var t={type:'weaning',startedAt:new Date().toISOString(),target:weaningTimerTarget()};saveWeaningTimer(t);
+  weanApplyTimerStart(t);try{renderDashboard(load())}catch(e){}showToast('Đã bắt đầu ăn dặm','success');
+}
+function stopWeaningTimer(){var t=loadWeaningTimer();if(!t)return;var d=new Date(t.startedAt),now=new Date();
+  if((window.__careSelectedType||'')!=='weaning')selectCareType('weaning');weanApplyTimerStart(t);
+  setValSafe('cEndDate',localDateISO(now));setValSafe('cTimeTo',String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'));
+  syncCareDurationPreview();saveWeaningTimer(null);try{renderDashboard(load())}catch(e){}showToast('Đã kết thúc ăn. Nhập lượng ăn rồi bấm Lưu.','success')}
+function cancelWeaningTimer(){if(loadWeaningTimer()&&confirm('Hủy đếm giờ ăn dặm?')){saveWeaningTimer(null);try{renderDashboard(load())}catch(e){}showToast('Đã hủy Timer ăn dặm','success')}}
+function openActiveWeaningForm(){var t=loadWeaningTimer();if(!t)return false;openCareFormModal('weaning');weanApplyTimerStart(t);renderCareTimerState();return true}
 var CARE_TIMER_KEY='meYeuBeCareTimer_v1';
 function loadCareTimer(){try{return JSON.parse(localStorage.getItem(CARE_TIMER_KEY)||'null')}catch(e){return null}}
 function saveCareTimer(t){if(t)localStorage.setItem(CARE_TIMER_KEY,JSON.stringify(t));else localStorage.removeItem(CARE_TIMER_KEY);renderCareTimerState()}
-function startCareTimer(type){type='feed';var old=loadCareTimer();if(old&&!confirm('Đang có Timer bú khác. Dừng Timer cũ và bắt đầu Timer mới?'))return;var now=new Date();var t={type:'feed',startedAt:now.toISOString()};saveCareTimer(t);selectCareType('feed');setValSafe('cDate',localDateISO(now));setValSafe('cEndDate',localDateISO(now));setValSafe('cTimeFrom',String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'));setValSafe('cTimeTo','');syncCareDurationPreview();try{renderDashboard(load())}catch(e){}showToast('Đã bắt đầu cữ bú','success')}
+function startCareTimer(type){if(loadWeaningTimer()){showToast('Đang có bữa ăn dặm. Vui lòng kết thúc trước.','warn');return}type='feed';var old=loadCareTimer();if(old&&!confirm('Đang có Timer bú khác. Dừng Timer cũ và bắt đầu Timer mới?'))return;var now=new Date();var t={type:'feed',startedAt:now.toISOString()};saveCareTimer(t);selectCareType('feed');setValSafe('cDate',localDateISO(now));setValSafe('cEndDate',localDateISO(now));setValSafe('cTimeFrom',String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'));setValSafe('cTimeTo','');syncCareDurationPreview();try{renderDashboard(load())}catch(e){}showToast('Đã bắt đầu cữ bú','success')}
 function stopCareTimer(){var t=loadCareTimer();if(!t){showToast('Chưa có Timer đang chạy','warn');return}var st=new Date(t.startedAt),now=new Date();selectCareType(t.type);setValSafe('cDate',localDateISO(st));setValSafe('cTimeFrom',String(st.getHours()).padStart(2,'0')+':'+String(st.getMinutes()).padStart(2,'0'));setValSafe('cEndDate',localDateISO(now));setValSafe('cTimeTo',String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'));syncCareDurationPreview();saveCareTimer(null);showToast('Đã dừng Timer. Kiểm tra và bấm Lưu ghi nhận.','success')}
 function cancelCareTimer(){if(loadCareTimer()&&confirm('Hủy Timer đang chạy?')){saveCareTimer(null);showToast('Đã hủy Timer','success')}}
 function renderCareTimerState(){
   var box=byId('careTimerBox');if(!box)return;
   var selected=window.__careSelectedType||'feed';
-  var t=loadCareTimer();var feedRunning=t&&t.type==='feed';
+  if(selected==='weaning'){
+    box.classList.remove('hidden');box.setAttribute('aria-hidden','false');var t=loadWeaningTimer();
+    if(!t){box.innerHTML='<div class="careTimerInline careTimerIdle"><button type="button" class="weanTimerStart" onclick="startWeaningTimer()">⏱ Bắt đầu ăn</button></div>';return}
+    var seconds=Math.max(0,Math.floor((Date.now()-new Date(t.startedAt).getTime())/1000));
+    box.innerHTML='<div class="careTimerInline weanTimerRunning"><b>🥣 Đang ăn</b><span>'+fmtHHMMSSDuration(seconds)+'</span><button type="button" onclick="stopWeaningTimer()">Kết thúc</button><button type="button" class="secondary" onclick="cancelWeaningTimer()">Hủy</button></div>';return;
+  }
+  var t=loadCareTimer(),feedRunning=t&&t.type==='feed';
   box.classList.toggle('hidden',selected!=='feed'&&!feedRunning);
   if(selected!=='feed'&&!feedRunning){box.innerHTML='';return}
-  if(!feedRunning){
-    box.innerHTML='<div class="careTimerInline careTimerIdle"><button type="button" class="feedTimerStart" onclick="startCareTimer()" aria-label="Bắt đầu đếm thời gian bé bú"><span>⏱</span><b>Bắt đầu bú</b></button></div>';
-    return;
-  }
+  if(!feedRunning){box.innerHTML='<div class="careTimerInline careTimerIdle"><button type="button" class="feedTimerStart" onclick="startCareTimer()" aria-label="Bắt đầu đếm thời gian bé bú"><span>⏱</span><b>Bắt đầu bú</b></button></div>';return}
   var started=new Date(t.startedAt),sec=Math.max(0,Math.floor((Date.now()-started.getTime())/1000));
   box.innerHTML='<div class="careTimerInline careTimerFeedCompact"><span class="careTimerLiveLabel">🍼 Đang bú</span><b class="careTimerLiveClock">'+fmtHHMMSSDuration(sec)+'</b><button type="button" class="danger mini" onclick="stopCareTimer()">Dừng</button><button type="button" class="danger mini" onclick="cancelCareTimer()">Hủy</button></div>';
 }
+
 setInterval(renderCareTimerState,1000);
 function resetCareForm(){setValSafe('careEditIndex','');setValSafe('careLinkedBagId','');setValSafe('cDate',today());setValSafe('cEndDate',today());setValSafe('cTimeFrom',nowHM());setValSafe('cTimeTo','');setValSafe('cDurationPreview','');setValSafe('cNote','');window.__careSelectedType='feed';window.__careFormIsCopy=false;window.__milkFeedSourcesKeep=false;resetMilkFeedSourcesState();if(typeof abReset==='function')abReset();selectCareType('feed');syncCareFormTitle();byId('careEditBadge').classList.add('hidden')}
 function minutesBetweenTimes(f,t){if(!f||!t)return 0;var a=f.split(':').map(Number),b=t.split(':').map(Number);var m1=a[0]*60+a[1],m2=b[0]*60+b[1];if(m2<m1)m2+=1440;return Math.max(0,m2-m1)}
 function fmtMinutes(min){min=Math.round(min||0);var h=Math.floor(min/60),m=min%60;return h? h+'h'+String(m).padStart(2,'0') : m+' phút'}
 function newCareId(prefix){return (prefix||'CE')+'_'+Date.now()+'_'+Math.random().toString(16).slice(2,7)}
-/* V17.22.65 — Unified bottle capacity warning for the pump form and server rejection. */
+/* V17.22.66 — Unified bottle capacity warning for the pump form and server rejection. */
 function mybPumpCapacityMessage(container, amount){
   if(!container||container.kind!=='binh')return '';
   var stored=(container.capacity!==undefined&&container.capacity!==null)?container.capacity:container.capacityMl;
@@ -1032,7 +1066,7 @@ function getCareEventFromForm(db){
   if(!startDate){showToast('Vui lòng chọn ngày bắt đầu','warn');return null}
   if(!timeFrom){showToast('Vui lòng chọn Từ giờ','warn');return null}
   if(!endDate)endDate=startDate;
-  if(timeTo&&endDate===startDate&&timeTo<timeFrom&&(type==='sleep'||type==='pump'||type==='feed')){
+  if(timeTo&&endDate===startDate&&timeTo<timeFrom&&(type==='sleep'||type==='pump'||type==='feed'||type==='weaning')){
     if(confirm('Thời gian kết thúc sớm hơn thời gian bắt đầu. Tự động chuyển ngày kết thúc sang ngày hôm sau?')){endDate=addDaysISO(startDate,1);setValSafe('cEndDate',endDate)}
   }
   if(timeTo&&dateTimeMs(endDate,timeTo)<dateTimeMs(startDate,timeFrom)){showToast('Thời gian kết thúc không được nhỏ hơn thời gian bắt đầu','warn');return null}
@@ -1056,21 +1090,22 @@ function getCareEventFromForm(db){
   if(type==='diaper'){item.unit='tã';item.amount=item.amount||1;item.extra.diaperType=(byId('cDiaperType')&&byId('cDiaperType').value)||'wet';item.extra.pee=diaperPeeCount(item);item.extra.poop=diaperPoopCount(item)}
   if(type==='weaning'){
     var dish=((byId('cWeanDish')&&byId('cWeanDish').value)||'').trim();
-    var meal=(byId('cWeanMeal')&&byId('cWeanMeal').value)||'Sáng';
-    var method=(byId('cWeanMethod')&&byId('cWeanMethod').value)||'Truyền thống';
     var unit=(byId('cWeanUnit')&&byId('cWeanUnit').value)||'g';
-    var pInput=byId('cWeanPrepared')&&byId('cWeanPrepared').value;
-    var cInput=byId('cWeanConsumed')&&byId('cWeanConsumed').value;
-    var prepared=Number(pInput),consumed=Number(cInput);
+    var prepared=weanAmountValue('cWeanPrepared'),waste=weanAmountValue('cWeanDiscarded');
+    if(!Number.isFinite(waste))waste=0;
     if(!dish){showToast('Vui lòng nhập tên món ăn.','warn');return null}
     if(!['g','ml'].includes(unit)){showToast('Đơn vị ăn dặm không hợp lệ.','warn');return null}
-    if(!pInput||cInput===''||cInput===null||!isFinite(prepared)||!isFinite(consumed)||prepared<=0||consumed<0||consumed>prepared||prepared>9999){
-      showToast('Lượng ăn không hợp lệ: đã ăn phải từ 0 đến lượng chuẩn bị.','warn');return null;
+    if(!Number.isFinite(prepared)||!Number.isFinite(waste)||prepared<=0||prepared>9999||waste<0||waste>prepared){
+      showToast('Lượng bỏ không được lớn hơn lượng chuẩn bị.','warn');return null;
     }
-    item.amount=consumed;item.unit=unit;item.timeTo='';item.endDate=startDate;
-    item.extra={dish:dish,meal:meal,method:method,
-      ingredients:((byId('cWeanIngredients')&&byId('cWeanIngredients').value)||'').split(',').map(function(t){return t.trim()}).filter(Boolean).slice(0,30),
-      prepared:prepared,leftover:Math.max(0,prepared-consumed),reaction:(byId('cWeanReaction')&&byId('cWeanReaction').value)||'Bình thường',
+    var activeWean=loadWeaningTimer();
+    if(activeWean){showToast('Bữa ăn đang diễn ra. Vui lòng bấm Kết thúc ăn trước khi lưu.','warn');return null}
+    item.amount=Math.round((prepared-waste)*10)/10;item.unit=unit;
+    item.status='Đã ăn';
+    item.extra={dish:dish,meal:(byId('cWeanMeal')&&byId('cWeanMeal').value)||'Sáng',
+      method:(byId('cWeanMethod')&&byId('cWeanMethod').value)||'Truyền thống',
+      ingredients:[],prepared:prepared,discarded:waste,leftover:waste,
+      reaction:(byId('cWeanReaction')&&byId('cWeanReaction').value)||'Bình thường',
       symptoms:(byId('cWeanSymptoms')&&byId('cWeanSymptoms').value)||''};
   }
   if(type==='medicine'){item.extra.name=(byId('cMedicineName')&&byId('cMedicineName').value||'').trim();item.amount=Number((byId('cMedicineDose')&&byId('cMedicineDose').value)||0);item.unit=(byId('cMedicineUnit')&&byId('cMedicineUnit').value||'').trim();if(!item.extra.name||item.amount<=0){showToast('Vui lòng nhập tên thuốc và liều lượng','warn');return null}}
@@ -1216,7 +1251,7 @@ function editCareEvent(i){openCareFormModal('feed',Number(i))}
 function copyCareEvent(i){var x=load().careEvents[i];if(!x)return;editCareEvent(i);setValSafe('careEditIndex','');setValSafe('careLinkedBagId','');window.__careFormIsCopy=true;syncCareFormTitle();byId('careEditBadge').classList.add('hidden');showToast('Đã sao chép, bấm Lưu để tạo dòng mới','success')}
 function deleteCareEvent(i){if(!confirm('Xóa ghi nhận chăm sóc này?'))return;var db=load(),old=db.careEvents[i];if(!old){showToast('Không tìm thấy dữ liệu','error');return}var __udBefore=JSON.stringify(db);if(old.type==='transfer'){if(!tfReleaseTransfer(db,old))return;db.careEvents.splice(i,1);save(db);udShow('Đã xóa giao dịch chuyển sữa.',__udBefore);showToast('Xóa ghi nhận thành công','success');return}if(old.type==='pump'&&old.linkedBagId){var bag=findMilkBag(db,old.linkedBagId);if(bag&&Number(bag.remaining)!==Number(bag.amount)){showToast('Không thể xóa lần hút sữa vì túi sữa đã được sử dụng một phần','warn');return}db.milkInventory=(db.milkInventory||[]).filter(function(b){return b.id!==old.linkedBagId})}else{releaseCareInventory(db,old)}db.careEvents.splice(i,1);save(db);udShow('Đã xóa '+careTypeMeta(old.type).label+'.',__udBefore);showToast('Xóa ghi nhận thành công','success')}
 function eventDateRangeLabel(x){var sd=x.startDate||x.date||'',ed=x.endDate||sd;var tf=x.timeFrom||'',tt=x.timeTo||'';if(x&&x.type==='sleep'&&!tt)return (sd?fmtDate(sd)+' ':'')+tf+' → Bé đang ngủ';if(ed&&sd&&ed!==sd)return fmtDate(sd)+' '+tf+' → '+fmtDate(ed)+' '+tt;return (timeRangeOf(x)||tf||'')}
-function careEventText(x){var m=careTypeMeta(x.type),txt='';if(x.type==='feed'){txt=(x.source==='direct'?'Bú mẹ trực tiếp':x.source==='stored'?'Bú từ kho sữa':'Sữa công thức')+(x.amount?(' · '+x.amount+'ml'):'');if(x.source==='stored'){var srcs=bagSourcesFromEvent(x),count=srcs.length,bagDiscard=srcs.reduce(function(t,s){return t+Number(s.discardMl||0)},0);var taken=Number((x.extra&&x.extra.takenMl)||0)||srcs.reduce(function(t,s){return t+Number(s.usedMl||0)},0);txt+=' · '+count+' túi sữa';if(taken>0)txt+=' · lấy ra '+taken+'ml';if(Number(x.wasteMl||0)>0)txt+=' · bỏ '+x.wasteMl+'ml (bé không bú hết)';if(bagDiscard>0)txt+=' · hủy '+bagDiscard+'ml còn lại trong túi'}}else if(x.type==='pump')txt='Hút '+(x.amount||0)+'ml · '+(x.storage||'')+' · '+(x.status||'');else if(x.type==='sleep')txt=(x.timeTo?'Ngủ '+fmtMinutes(x.amount||0):'Bé đang ngủ');else if(x.type==='diaper'){var pee=diaperPeeCount(x),poop=diaperPoopCount(x);txt=(x.amount||1)+' tã · '+diaperTypeLabel((x.extra&&x.extra.diaperType)||'wet')+' · tự tính: 💧 '+pee+' / 💩 '+poop}else if(x.type==='pee')txt=(x.amount||1)+' lần tè (dữ liệu cũ)';else if(x.type==='poop')txt=(x.amount||1)+' lần phân (dữ liệu cũ)'+((x.extra&&x.extra.color)?' · '+x.extra.color:'')+((x.extra&&x.extra.texture)?' · '+x.extra.texture:'');else if(x.type==='weaning'){var w=x.extra||{};txt=(w.dish||'Món ăn')+' · '+(w.meal||'')+' · đã ăn '+smartNum(x.amount||0,1)+' '+(x.unit||'g')+' / '+smartNum(w.prepared||0,1)+' '+(x.unit||'g')+' · '+(w.reaction||'');}else if(x.type==='medicine')txt=((x.extra&&x.extra.name)||'Thuốc')+' · '+(x.amount||0)+' '+(x.unit||'');else if(x.type==='temperature')txt=(x.amount||0)+'°C · '+((x.extra&&x.extra.site)||'');else if(x.type==='spitup')txt=((x.extra&&x.extra.kind)||'Trớ')+' · '+((x.extra&&x.extra.level)||'Ít')+((x.extra&&x.extra.afterFeedMin)?' · sau bú '+x.extra.afterFeedMin+' phút':'');else if(x.type==='transfer'){var tx=x.extra||{};txt=(tx.fromName||'--')+' → '+(tx.toName||'--')+' · '+(x.amount||0)+'ml'+(tx.storage?' · '+tx.storage:'')+(tx.sourceEmptied?' · nguồn đã chuyển hết':'')}return txt}
+function careEventText(x){var m=careTypeMeta(x.type),txt='';if(x.type==='feed'){txt=(x.source==='direct'?'Bú mẹ trực tiếp':x.source==='stored'?'Bú từ kho sữa':'Sữa công thức')+(x.amount?(' · '+x.amount+'ml'):'');if(x.source==='stored'){var srcs=bagSourcesFromEvent(x),count=srcs.length,bagDiscard=srcs.reduce(function(t,s){return t+Number(s.discardMl||0)},0);var taken=Number((x.extra&&x.extra.takenMl)||0)||srcs.reduce(function(t,s){return t+Number(s.usedMl||0)},0);txt+=' · '+count+' túi sữa';if(taken>0)txt+=' · lấy ra '+taken+'ml';if(Number(x.wasteMl||0)>0)txt+=' · bỏ '+x.wasteMl+'ml (bé không bú hết)';if(bagDiscard>0)txt+=' · hủy '+bagDiscard+'ml còn lại trong túi'}}else if(x.type==='pump')txt='Hút '+(x.amount||0)+'ml · '+(x.storage||'')+' · '+(x.status||'');else if(x.type==='sleep')txt=(x.timeTo?'Ngủ '+fmtMinutes(x.amount||0):'Bé đang ngủ');else if(x.type==='diaper'){var pee=diaperPeeCount(x),poop=diaperPoopCount(x);txt=(x.amount||1)+' tã · '+diaperTypeLabel((x.extra&&x.extra.diaperType)||'wet')+' · tự tính: 💧 '+pee+' / 💩 '+poop}else if(x.type==='pee')txt=(x.amount||1)+' lần tè (dữ liệu cũ)';else if(x.type==='poop')txt=(x.amount||1)+' lần phân (dữ liệu cũ)'+((x.extra&&x.extra.color)?' · '+x.extra.color:'')+((x.extra&&x.extra.texture)?' · '+x.extra.texture:'');else if(x.type==='weaning'){var w=x.extra||{};txt=(w.dish||'Món ăn')+' · '+(w.meal||'')+' · đã ăn '+smartNum(x.amount||0,1)+' '+(x.unit||'g')+' / '+smartNum(w.prepared||0,1)+' '+(x.unit||'g')+' · bỏ '+smartNum(w.discarded!=null?w.discarded:Math.max(0,Number(w.prepared||0)-Number(x.amount||0)),1)+' '+(x.unit||'g')+(w.reaction&&w.reaction!=='Bình thường'?' · '+w.reaction:'');}else if(x.type==='medicine')txt=((x.extra&&x.extra.name)||'Thuốc')+' · '+(x.amount||0)+' '+(x.unit||'');else if(x.type==='temperature')txt=(x.amount||0)+'°C · '+((x.extra&&x.extra.site)||'');else if(x.type==='spitup')txt=((x.extra&&x.extra.kind)||'Trớ')+' · '+((x.extra&&x.extra.level)||'Ít')+((x.extra&&x.extra.afterFeedMin)?' · sau bú '+x.extra.afterFeedMin+' phút':'');else if(x.type==='transfer'){var tx=x.extra||{};txt=(tx.fromName||'--')+' → '+(tx.toName||'--')+' · '+(x.amount||0)+'ml'+(tx.storage?' · '+tx.storage:'')+(tx.sourceEmptied?' · nguồn đã chuyển hết':'')}return txt}
 function sortedCareEvents(db){return (db.careEvents||[]).map(function(x,i){var y=Object.assign({},x);y._idx=i;return y}).sort(function(a,b){return (((b.startDate||b.date||'')+(b.timeFrom||'')).localeCompare((a.startDate||a.date||'')+(a.timeFrom||'')))})}
 /* V16 component: renderCareTimeline → src/ui/components */
 /* V17.8 owner: src/features/care/model.js :: dayBoundsMs */
@@ -1479,7 +1514,7 @@ function careDetailHtml(db,x){var displayType=x._derivedType||x.type;var meta=ca
   if(x.type==='diaper'){var pee=diaperPeeCount(x),poop=diaperPoopCount(x);rows.push('Số tã: '+(x.amount||1));rows.push('Loại tã: '+diaperTypeLabel((x.extra&&x.extra.diaperType)||'wet'));rows.push('Tự động cộng: đi tè +'+pee+' / đi phân +'+poop);if(x._derivedType==='pee')rows.push('Chi tiết đang xem: Đi tè +'+pee);if(x._derivedType==='poop')rows.push('Chi tiết đang xem: Đi phân +'+poop);}
   if(x.type==='pee'){rows.push('Số lần tè: '+(x.amount||1)+' (dữ liệu cũ)');}
   if(x.type==='poop'){rows.push('Số lần phân: '+(x.amount||1)+' (dữ liệu cũ)');if(x.extra&&x.extra.color)rows.push('Màu phân: '+x.extra.color);if(x.extra&&x.extra.texture)rows.push('Tính chất: '+x.extra.texture);}
-  if(x.type==='weaning'){var w=x.extra||{};rows.push('Tên món: '+(w.dish||'--'));rows.push('Bữa: '+(w.meal||'--'));rows.push('Phương pháp: '+(w.method||'--'));rows.push('Nguyên liệu: '+(Array.isArray(w.ingredients)?w.ingredients.join(', '):(w.ingredients||'--')));rows.push('Chuẩn bị: '+smartNum(w.prepared||0,1)+' '+(x.unit||'g'));rows.push('Đã ăn: '+smartNum(x.amount||0,1)+' '+(x.unit||'g'));rows.push('Còn thừa: '+smartNum(Math.max(0,Number(w.prepared||0)-Number(x.amount||0)),1)+' '+(x.unit||'g'));rows.push('Phản ứng: '+(w.reaction||'--'));if(w.symptoms)rows.push('Biểu hiện sau ăn: '+w.symptoms);}
+  if(x.type==='weaning'){var w=x.extra||{};rows.push('Tên món: '+(w.dish||'--'));rows.push('Bữa: '+(w.meal||'--'));rows.push('Phương pháp: '+(w.method||'--'));rows.push('Chuẩn bị: '+smartNum(w.prepared||0,1)+' '+(x.unit||'g'));rows.push('Đã ăn: '+smartNum(x.amount||0,1)+' '+(x.unit||'g'));rows.push('Bé bỏ: '+smartNum(w.discarded!=null?w.discarded:Math.max(0,Number(w.prepared||0)-Number(x.amount||0)),1)+' '+(x.unit||'g'));rows.push('Phản ứng: '+(w.reaction||'--'));if(w.symptoms)rows.push('Biểu hiện sau ăn: '+w.symptoms);}
   if(x.type==='medicine'){rows.push('Tên thuốc / vitamin: '+((x.extra&&x.extra.name)||'--'));rows.push('Liều lượng: '+(x.amount||0));rows.push('Đơn vị: '+(x.unit||'--'));}
   if(x.type==='temperature'){rows.push('Nhiệt độ: '+(x.amount||0)+(x.unit||'°C'));rows.push('Vị trí đo: '+((x.extra&&x.extra.site)||'--'));}
   if(x.type==='spitup'){rows.push('Mức độ: '+((x.extra&&x.extra.level)||'--'));rows.push('Dạng: '+((x.extra&&x.extra.kind)||'Trớ'));if(x.extra&&Number(x.extra.afterFeedMin)>=0)rows.push('Sau bú: '+Number(x.extra.afterFeedMin||0)+' phút');}
@@ -2453,6 +2488,7 @@ function activeFeedTimer(){var t=loadCareTimer();return (t&&t.type==='feed'&&t.s
 function babyFeedElapsedSeconds(){var t=activeFeedTimer();if(!t)return null;var ms=new Date(t.startedAt).getTime();if(!isFinite(ms)||isNaN(ms))return null;return Math.max(0,Math.floor((Date.now()-ms)/1000))}
 function babySleepStatusText(db){var latest=latestCareEventByType(db,'sleep');return latest&&!latest.timeTo?'😴 Bé đang ngủ':'☺️ Bé đang thức'}
 function babyStatusMeta(db){
+  var wt=loadWeaningTimer();if(wt){var ws=Math.max(0,Math.floor((Date.now()-new Date(wt.startedAt).getTime())/1000));return {text:'🥣 Bé đang ăn',hint:'Đã ăn được '+fmtDurationVN(ws),cls:'bcStatusEating',click:true}}
   var feedSecs=babyFeedElapsedSeconds();
   if(feedSecs!==null)return {text:'🍼 Bé đang bú',hint:'Đã bú được '+fmtDurationVN(feedSecs),cls:'bcStatusFeeding',click:true};
   var latest=latestCareEventByType(db,'sleep');
@@ -2488,7 +2524,8 @@ function fmtDurationVN(totalSeconds){
   return h+' giờ '+m+' phút';
 }
 function syncSleepElapsedUI(){
-  var el=byId('bcSleepElapsed');
+  var el=byId('bcSleepElapsed');var w=loadWeaningTimer();if(w){if(el)el.textContent='Đã ăn được '+fmtDurationVN(Math.max(0,(Date.now()-new Date(w.startedAt).getTime())/1000));return}
+
   var feedSecs=babyFeedElapsedSeconds();
   if(feedSecs!==null){
     if(el)el.textContent='Đã bú được '+fmtDurationVN(feedSecs);
@@ -2501,7 +2538,7 @@ function syncSleepElapsedUI(){
   if(secs===null)return;
   el.textContent='Đã ngủ '+fmtDurationVN(secs);
 }
-function handleBabyStatusClick(){if(activeFeedTimer())return openActiveFeedForm();return editLatestActiveSleepFromDashboard()}
+function handleBabyStatusClick(){if(loadWeaningTimer())return openActiveWeaningForm();if(activeFeedTimer())return openActiveFeedForm();return editLatestActiveSleepFromDashboard()}
 function openFeedDonePopup(){
   var t=activeFeedTimer(),ov=byId('feedDoneOverlay');
   if(!t||!ov){showToast('Chưa có cữ bú đang chạy','warn');return}
@@ -4322,7 +4359,7 @@ function loadPushConfig(){
 function savePushConfig(cfg){
   localStorage.setItem(PUSH_CFG_KEY,JSON.stringify(cfg||loadPushConfig()));
 }
-// V17.22.65: keep a bounded, redacted diagnostic journal on this device.
+// V17.22.66: keep a bounded, redacted diagnostic journal on this device.
 // Do not store subscriptions, tokens, endpoint, VAPID keys, or raw HTTP response bodies.
 var PUSH_DIAG_KEY='meYeuBePushDiagnostics_v1764';
 function pushSafeLogText(message){
@@ -4356,7 +4393,7 @@ function pushLog(message,type){
 async function copyPushDiagnostics(){
   var entries=pushDiagnosticEntries();
   if(!entries.length){pushLog('Chưa có nhật ký để sao chép.','info');return}
-  var txt='MeYeuBe Push Diagnostics V17.22.65\n'+entries.map(function(e){return '['+e.time+'] ['+e.level+'] '+e.message}).join('\n');
+  var txt='MeYeuBe Push Diagnostics V17.22.66\n'+entries.map(function(e){return '['+e.time+'] ['+e.level+'] '+e.message}).join('\n');
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(txt);
     else{
@@ -11147,10 +11184,12 @@ function fillCareEditForm(i){
   var w=x.extra||{};
   setValSafe('cWeanDish',w.dish||'');setValSafe('cWeanMeal',w.meal||'Sáng');
   setValSafe('cWeanMethod',w.method||'Truyền thống');
-  setValSafe('cWeanIngredients',Array.isArray(w.ingredients)?w.ingredients.join(', '):(w.ingredients||''));
-  setValSafe('cWeanPrepared',w.prepared!=null?w.prepared:(x.amount||0));
-  setValSafe('cWeanConsumed',x.amount!=null?x.amount:0);setValSafe('cWeanUnit',x.unit||'g');
+  var prepared=w.prepared!=null?Number(w.prepared):Number(x.amount||0);
+  var discarded=w.discarded!=null?Number(w.discarded):Math.max(0,prepared-Number(x.amount||0));
+  setValSafe('cWeanPrepared',String(prepared||0));setValSafe('cWeanDiscarded',String(discarded));
+  setValSafe('cWeanUnit',x.unit||'g');
   setValSafe('cWeanReaction',w.reaction||'Bình thường');setValSafe('cWeanSymptoms',w.symptoms||'');
+  var optional=byId('weanOptional');if(optional)optional.open=!!(w.symptoms||w.reaction&&w.reaction!=='Bình thường'||w.method&&w.method!=='Truyền thống');
   updateWeaningPreview();
 }if(originalType==='medicine'){setValSafe('cMedicineName',(x.extra&&x.extra.name)||'');setValSafe('cMedicineDose',x.amount||'');setValSafe('cMedicineUnit',x.unit||'')}
   if(originalType==='temperature'){setValSafe('cTemperature',x.amount||'');setValSafe('cTemperatureSite',(x.extra&&x.extra.site)||'Nách')}
