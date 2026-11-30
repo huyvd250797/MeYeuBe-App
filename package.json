@@ -1,7 +1,7 @@
 {
   "name": "me-yeu-be",
-  "version": "17.22.67",
-  "description": "MeYeuBe — Weaning Form Parity & Compact Controls",
+  "version": "17.22.68",
+  "description": "MeYeuBe — Weaning Waste Controls & Care Validation Fix",
   "main": "app.js",
   "directories": {
     "doc": "docs"

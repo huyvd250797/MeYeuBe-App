@@ -1,3 +1,7 @@
+# V17.22.68 — Weaning Waste Controls & Care Validation Fix
+
+**BẮT BUỘC:** Chạy `supabase/migrations/20261130_1768_weaning_care_write.sql` trên Supabase SQL Editor để cho phép ghi nhận loại `weaning`. File `MeYeuBe-V17.22.68-Weaning-Care-Write-Migration.txt` (gửi kèm ZIP) chứa cùng SQL để copy/paste. Không tự chạy migration lúc mở ứng dụng.
+
 # MeYeuBe V17.22.36 — School Opening Green Motion Fidelity
 
 Release notes: `RELEASE_NOTES_V17.22.36.md`.

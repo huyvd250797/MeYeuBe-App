@@ -22,6 +22,10 @@
     message=detail||'Bình đang chọn không đủ dung tích chứa lượng sữa vừa hút. Vui lòng chọn bình/túi lớn hơn hoặc cập nhật dung tích bình đã khai báo.';
    }
    if(e&&e.code==='UNKNOWN_OUTCOME')message=e.message;
+   if(/loại chăm sóc không hợp lệ/i.test(message) &&
+      ((w.__careSelectedType||'')==='weaning' || (byId('cWeanDish')&&byId('cWeanDish').value))){
+     message='Supabase chưa hỗ trợ ghi nhận Ăn dặm. Cần chạy SQL Migration V17.22.68 (Weaning Care Write) trên Supabase trước khi lưu. Nội dung đang nhập được giữ lại.';
+   }
    status(message,true);showToast(message,'error');
    if(w.mybCareWorkflow)mybCareWorkflow.failed(e);
   }

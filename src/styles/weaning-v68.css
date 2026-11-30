@@ -1,0 +1,60 @@
+/* V17.22.68 — Match the compact waste controls in the Bé bú form.
+ * The form is portalled into #careFormModalBody, so scope by #careFormCard.
+ * Preserve the primary prepared-amount control and all seasonal colors. */
+:root body #careFormCard .weanStepRow.weanWasteRow {
+  display:grid!important;
+  grid-template-columns:42px minmax(0,1fr) 34px 42px!important;
+  gap:8px!important;
+  align-items:center!important;
+  margin:5px 0 8px!important;
+}
+:root body #careFormCard .weanStepRow.weanWasteRow>input {
+  display:block!important;
+  height:44px!important;
+  min-height:44px!important;
+  padding:0 10px!important;
+  font-size:17px!important;
+  font-weight:600!important;
+  text-align:center!important;
+  font-variant-numeric:tabular-nums!important;
+  background:var(--soft,#111a2a)!important;
+  border:1px solid var(--line,rgba(176,172,196,.25))!important;
+}
+:root body #careFormCard .weanStepRow.weanWasteRow>.weanUnitText {
+  font-size:13px!important;
+  font-weight:600!important;
+  line-height:1.2!important;
+}
+:root body #careFormCard .weanStepRow.weanWasteRow>button.weanStepBtn,
+:root body #careFormCard .weanStepRow.weanWasteRow>button.weanStepBtn.weanPlus {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:42px!important;
+  min-width:42px!important;
+  max-width:42px!important;
+  height:44px!important;
+  min-height:44px!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:13px!important;
+  background:rgba(128,132,157,.10)!important;
+  border:1px solid var(--line,rgba(176,172,196,.25))!important;
+  box-shadow:none!important;
+  color:var(--muted)!important;
+  font-size:20px!important;
+  font-weight:700!important;
+}
+:root body #careFormCard .weanStepRow.weanWasteRow>button:active {
+  background:rgba(128,132,157,.22)!important;
+}
+@media (max-width:390px) {
+  :root body #careFormCard .weanStepRow.weanWasteRow {
+    grid-template-columns:38px minmax(0,1fr) 26px 38px!important;
+    gap:5px!important;
+  }
+  :root body #careFormCard .weanStepRow.weanWasteRow>button.weanStepBtn,
+  :root body #careFormCard .weanStepRow.weanWasteRow>button.weanStepBtn.weanPlus {
+    width:38px!important;min-width:38px!important;max-width:38px!important;
+  }
+}

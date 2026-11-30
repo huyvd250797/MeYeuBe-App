@@ -1,0 +1,28 @@
+// V17.22.68 -- Weaning write validation and additive migration regression.
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const read=p=>fs.readFileSync(p,'utf8');
+const base=read('supabase/migrations/20261025_1540_care_milk_api.sql');
+const patch=read('supabase/migrations/20261130_1768_weaning_care_write.sql');
+const allowed="typ not in ('feed','pump','transfer','sleep','diaper','pee','poop','temperature','medicine','spitup','discard')";
+const after="typ not in ('feed','pump','transfer','sleep','diaper','pee','poop','temperature','medicine','spitup','discard','weaning')";
+assert.equal(base.split(allowed).length,2,'Source SQL allow-list anchor unique');
+assert(patch.includes('allowed_before text :=')&&patch.includes('allowed_after text :='));
+assert(patch.includes('MIGRATION_ANCHOR')&&patch.includes('weaning validation'));
+assert(patch.includes('RETURN;')&&patch.includes('NOTIFY pgrst'));
+assert(!/\b(?:delete\s+from|update\s+care_events|truncate\s+table|drop\s+table)\b/i.test(patch),'Migration must not mutate care rows');
+const rewritten=base.replace(allowed,after);
+assert(rewritten.includes(after)&&!rewritten.includes(allowed));
+const w={};vm.runInNewContext(read('src/features/care/service.js'),{window:w});
+const make=(prepared,discarded,amount)=>({id:'CE-test',type:'weaning',date:'2026-11-30',timeFrom:'11:00',amount,unit:'g',extra:{dish:'Cháo bí đỏ',prepared,discarded,method:'Truyền thống',reaction:'Bình thường',ingredients:[]}});
+assert.doesNotThrow(()=>w.mybCareService.validate(make(60,10,50)));
+assert.doesNotThrow(()=>w.mybCareService.validate(make(60,0,60)));
+assert.throws(()=>w.mybCareService.validate(make(60,70,-10)));
+assert.throws(()=>w.mybCareService.validate(make(60,10,45)));
+const ui=read('src/features/care/ui.js');
+assert(ui.includes('SQL Migration V17.22.68'));
+const css=read('src/styles/weaning-v68.css');
+assert(css.includes('#careFormCard .weanStepRow.weanWasteRow')&&css.includes('height:44px'));
+assert(read('index.html').includes('./src/styles/weaning-v68.css'));
+assert(read('sw.js').includes("'./src/styles/weaning-v68.css'"));
+assert.equal(JSON.parse(read('build.json')).build,'17.22.68');
+console.log('PASS: migration anchor, additive patch, weaning validation, compact waste CSS, version, offline cache');

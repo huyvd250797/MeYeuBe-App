@@ -1,4 +1,4 @@
-var APP_VERSION="17.22.67";
+var APP_VERSION="17.22.68";
 var KEY='meYeuBePWA_v4';
 function localDateISO(date){
   var d=date||new Date();
@@ -894,7 +894,7 @@ function syncCareNoteCount(){
   out.textContent=String((note.value||'').length)+'/200';
 }
 
-/* V17.22.67: served − discarded = actually consumed; one unit per meal. */
+/* V17.22.68: served − discarded = actually consumed; one unit per meal. */
 function weanAmountValue(id){var el=byId(id);return el&&el.value!==''?Number(el.value):NaN}
 function weanSetPrepared(amount){var n=Math.max(0,Math.min(9999,Number(amount)||0));setValSafe('cWeanPrepared',String(n));updateWeaningPreview()}
 function weanStepPrepared(delta){var n=weanAmountValue('cWeanPrepared');weanSetPrepared(Math.max(0,(Number.isFinite(n)?n:0)+Number(delta||0)))}
@@ -1003,7 +1003,7 @@ function renderCareDynamicFields(type,db){
   else if(type==='spitup') box.innerHTML='<div class="row3"><div><label>Mức độ *</label><select id="cSpitupLevel"><option value="Ít">Ít</option><option value="Vừa">Vừa</option><option value="Nhiều">Nhiều</option></select></div><div><label>Sau bú (phút)</label><input id="cSpitupAfter" type="number" min="0" step="1" placeholder="Ví dụ: 15"></div><div><label>Dạng</label><select id="cSpitupType"><option value="Trớ">Trớ</option><option value="Nôn">Nôn</option></select></div></div>';
   ['cTimeFrom','cTimeTo','cDate','cEndDate'].forEach(function(id){var el=byId(id);if(el&&!el.__careSync){el.addEventListener('change',function(){syncCareDurationPreview();if((window.__careSelectedType||'')==='pump'){pumpApplyDefaultFridge24(true);syncPumpUI();}});el.__careSync=true}});syncCareDurationPreview();
 }
-/* V17.22.67 · Local timer for an unfinished weaning session. Does not write an
+/* V17.22.68 · Local timer for an unfinished weaning session. Does not write an
    incomplete care event to Cloud; saving remains an explicit action. */
 var WEAN_TIMER_KEY='meYeuBeWeaningTimer_v1';
 function weaningTimerTarget(){try{return mybDataClient.target(loadCloudConfig())}catch(e){return ''}}
@@ -1051,7 +1051,7 @@ function resetCareForm(){setValSafe('careEditIndex','');setValSafe('careLinkedBa
 function minutesBetweenTimes(f,t){if(!f||!t)return 0;var a=f.split(':').map(Number),b=t.split(':').map(Number);var m1=a[0]*60+a[1],m2=b[0]*60+b[1];if(m2<m1)m2+=1440;return Math.max(0,m2-m1)}
 function fmtMinutes(min){min=Math.round(min||0);var h=Math.floor(min/60),m=min%60;return h? h+'h'+String(m).padStart(2,'0') : m+' phút'}
 function newCareId(prefix){return (prefix||'CE')+'_'+Date.now()+'_'+Math.random().toString(16).slice(2,7)}
-/* V17.22.67 — Unified bottle capacity warning for the pump form and server rejection. */
+/* V17.22.68 — Unified bottle capacity warning for the pump form and server rejection. */
 function mybPumpCapacityMessage(container, amount){
   if(!container||container.kind!=='binh')return '';
   var stored=(container.capacity!==undefined&&container.capacity!==null)?container.capacity:container.capacityMl;
@@ -4359,7 +4359,7 @@ function loadPushConfig(){
 function savePushConfig(cfg){
   localStorage.setItem(PUSH_CFG_KEY,JSON.stringify(cfg||loadPushConfig()));
 }
-// V17.22.67: keep a bounded, redacted diagnostic journal on this device.
+// V17.22.68: keep a bounded, redacted diagnostic journal on this device.
 // Do not store subscriptions, tokens, endpoint, VAPID keys, or raw HTTP response bodies.
 var PUSH_DIAG_KEY='meYeuBePushDiagnostics_v1764';
 function pushSafeLogText(message){
@@ -4393,7 +4393,7 @@ function pushLog(message,type){
 async function copyPushDiagnostics(){
   var entries=pushDiagnosticEntries();
   if(!entries.length){pushLog('Chưa có nhật ký để sao chép.','info');return}
-  var txt='MeYeuBe Push Diagnostics V17.22.67\n'+entries.map(function(e){return '['+e.time+'] ['+e.level+'] '+e.message}).join('\n');
+  var txt='MeYeuBe Push Diagnostics V17.22.68\n'+entries.map(function(e){return '['+e.time+'] ['+e.level+'] '+e.message}).join('\n');
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(txt);
     else{

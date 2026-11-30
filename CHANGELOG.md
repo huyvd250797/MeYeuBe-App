@@ -1,3 +1,9 @@
+# MeYeuBe V17.22.68 — Weaning Waste Controls & Care Validation Fix
+
+- Căn chỉnh nút Bé bỏ như form Bé bú: nhỏ gọn, ít nổi bật hơn lượng ăn chính.
+- Sửa lỗi Supabase từ chối ghi nhận loại `weaning` bằng SQL migration mới (cần chạy khi triển khai).
+- Lưu và xác thực lượng chuẩn bị, lượng bé bỏ, lượng thực ăn; giữ nguyên luồng chăm sóc khác.
+
 ## V17.22.67 — Weaning Form Parity & Compact Controls (2026-11-30)
 - Sửa nguyên nhân bố cục Ăn dặm bị vỡ khi form di chuyển từ #careAdd sang modal: CSS từ nay gắn với #careFormCard dùng chung.
 - Đồng nhất điều khiển lượng chuẩn bị và lượng bỏ như form Bé bú: nút trừ, ô số, đơn vị, nút cộng luôn cùng một hàng.
