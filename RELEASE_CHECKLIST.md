@@ -90,7 +90,7 @@
 - [x] Baseline function hashes PASS (đối chiếu BASELINE_LOCK_V13.0.0.json, PREV_LOCK cập nhật tương ứng).
 - [x] release_check.py PASSED.
 
-## Known limitation (đã ghi trong AC_V13.1.0.md / changelog.md)
+## Known limitation (đã ghi trong AC_V13.1.0.md / LEGACY_CHANGELOG_V15_DETAILED.md)
 - Không còn cách giảm số lượng tã chính xác từng đơn vị khi đã vượt quá 3 (vd từ 6 xuống 5) ngoài việc chọn lại 1/2/3 rồi bấm ﹢ lại — đánh đổi để form gọn hơn theo yêu cầu.
 - Banner/Timer ẩn theo loại đang chọn tại thời điểm hiện tại; nếu offline chưa tải lại app cũ có thể chưa thấy thay đổi cho tới khi Service Worker cập nhật cache mới.
 
@@ -115,7 +115,7 @@
 - [x] Baseline function hashes PASS (đối chiếu tự động với BASELINE_LOCK_V12.2.1.json trong release_check.py, PREV_LOCK cập nhật tương ứng).
 - [x] release_check.py PASSED.
 
-## Known limitation (đã ghi trong AC_V13.0.0.md / changelog.md)
+## Known limitation (đã ghi trong AC_V13.0.0.md / LEGACY_CHANGELOG_V15_DETAILED.md)
 - Merge (Gộp dữ liệu) áp 1 chính sách xử lý trùng ID (Bỏ qua/Ghi đè/Giữ cả hai) cho toàn bộ file nhập, chưa có màn xử lý từng bản ghi trùng riêng lẻ.
 - Danh mục không có ID ổn định trong dữ liệu gốc (Lịch khám, Nhật ký, Sổ sức khỏe, Chỉ số thai kỳ/bé/mẹ) khi Gộp luôn được nối thêm — có thể tạo dòng trùng nội dung nếu Nhập cùng 1 file nhiều lần.
 - Backup tự động chỉ kiểm tra được khi mở app, không có cơ chế chạy nền thật khi app đã đóng (giới hạn PWA/iOS).
@@ -211,7 +211,7 @@
 - [x] release_check.py PASSED.
 - [x] Kiểm thử bằng trình duyệt tự động (Playwright): 390/360/430px × dark/light — không tràn ngang, không lỗi JavaScript; xác minh đủ 6 mức màu hạn dùng trả đúng class và mã màu ở cả hai theme, đếm emoji trong thẻ = 0 (do app thêm), popup chi tiết đúng nút theo trạng thái túi, vuốt Sửa/Huỷ và modal chạm đáy (gap = 0px) của V11.6.0 vẫn nguyên vẹn.
 
-## Known limitation (đã ghi trong AC_V11.7.0.md / changelog.md)
+## Known limitation (đã ghi trong AC_V11.7.0.md / LEGACY_CHANGELOG_V15_DETAILED.md)
 - Ghi chú túi sữa lấy từ ô "Ghi chú" của lần hút sữa, chưa có trường riêng kiểu "Tên bình" hay danh sách bình cố định để chọn nhanh.
 - Việc phân biệt bình giờ hoàn toàn dựa vào chữ trong tên bình (kể cả emoji người dùng tự gõ) — app không tô màu riêng cho từng bình nữa, vì màu đã dành cho hạn dùng.
 - Mức hạn dùng tính lúc dựng danh sách, không tự chạy lại theo thời gian thực; đóng mở lại modal sẽ cập nhật.

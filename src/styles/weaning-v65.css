@@ -1,0 +1,33 @@
+/* V17.22.65 | Weaning Journal & Dashboard Statistics */
+#careAdd .weanForm{display:grid;gap:14px;min-width:0;margin-top:6px}
+#careAdd .weanSection{min-width:0;overflow:hidden;padding:16px;border-radius:23px;
+ background:linear-gradient(145deg,rgba(247,174,189,.09),rgba(255,255,255,.035));
+ border:1px solid var(--line,rgba(228,163,189,.23));
+ box-shadow:0 10px 22px rgba(16,13,24,.045)}
+#careAdd .weanHead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#careAdd .weanHead>span{display:grid;place-items:center;width:52px;height:52px;border-radius:18px;font-size:28px;
+ background:linear-gradient(135deg,rgba(255,165,192,.21),rgba(235,161,187,.07));border:1px solid rgba(230,150,185,.27)}
+#careAdd .weanHead>div{display:grid;gap:3px;min-width:0}
+#careAdd .weanHead b{font-weight:900;font-size:17px;color:var(--text)}
+#careAdd .weanHead small{font-size:12px;line-height:1.45;color:var(--muted)}
+#careAdd .weanTitle{font-size:14px;font-weight:900;margin-bottom:12px;color:var(--text)}
+#careAdd .weanForm label{font-weight:750;font-size:12px;color:var(--muted);margin:10px 0 5px;display:block}
+#careAdd .weanForm .row{gap:12px;align-items:end}
+#careAdd .weanForm input,#careAdd .weanForm textarea,#careAdd .weanForm select{width:100%;min-width:0;border-radius:15px!important;font-size:15px!important;padding:12px!important;box-sizing:border-box}
+#careAdd .weanForm input:focus-visible,#careAdd .weanForm select:focus-visible,#careAdd .weanForm textarea:focus-visible{outline:2px solid var(--brand,#f47fa8);outline-offset:1px}
+#careAdd .weanAmountGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#careAdd .weanAmountGrid>div{min-width:0}
+#careAdd .weanAmountGrid>div:last-child{grid-column:1/-1;max-width:180px}
+#careAdd .weanAmountPreview{padding:12px 14px;margin-top:12px;border-radius:15px;font-size:13px;font-weight:850;line-height:1.5;color:var(--text);
+ background:rgba(118,193,155,.09);border:1px solid rgba(118,193,155,.23)}
+#careAdd .weanAmountPreview.warn{background:rgba(235,93,119,.1);border-color:rgba(235,93,119,.44)}
+#careAdd .weanHint{margin:9px 0 0;line-height:1.5;font-size:12px;color:var(--muted)}
+/* Keep the established 3-column dashboard form. No fabricated progress when goal disabled. */
+#dashboard .babyDashCommand .bcMetric.weaning{--metric:var(--brand,#e8799d)}
+#dashboard .babyDashCommand .bcMetric.weaningNoGoal::before,
+#dashboard .babyDashCommand .bcMetric.weaningNoGoal::after{display:none!important}
+#dashboard .babyDashCommand .bcFeaturedMetric.bcFeatured-weaning.bcWeaningNoGoal .bcFeaturedFooter{display:none!important}
+#dashboard .babyDashCommand .bcMetric.weaning .bcGoal{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#dashboard .babyDashCommand .bcTodayGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#dashboard .babyDashCommand .bcTodayGrid>.bcMetric{grid-column:auto!important}
+@media(max-width:400px){#careAdd .weanSection{padding:13px}#careAdd .weanAmountGrid{gap:8px}}

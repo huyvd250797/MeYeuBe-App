@@ -75,14 +75,14 @@ function renderDashboard(db){
   blocks.todayCare=function(){
     var todayStr=w.mybDashboardDay.date(),care=careSummaryForDate(db,todayStr),isToday=todayStr===today();
     var scheduleTodayTomorrow=(db.appointments||[]).filter(function(x){return x&&(x.date===todayStr||x.date===addDaysISO(todayStr,1))}).length;
-    var currentMap={feedMl:care.feedMl,feedCount:care.feedCount,sleepMin:care.sleepMin,diaper:care.diaper,pee:care.pee,poop:care.poop,pumpMl:care.pumpMl,storedMl:milkBags.reduce(function(t,b){return t+Number(b.remaining||0)},0),urgent:urgent,medicine:care.medicine,temperatureCount:care.temperatureCount,scheduleTodayTomorrow:scheduleTodayTomorrow};
+    var currentMap={feedMl:care.feedMl,feedCount:care.feedCount,sleepMin:care.sleepMin,diaper:care.diaper,pee:care.pee,poop:care.poop,pumpMl:care.pumpMl,storedMl:milkBags.reduce(function(t,b){return t+Number(b.remaining||0)},0),urgent:urgent,medicine:care.medicine,weaningCount:care.weaningCount,temperatureCount:care.temperatureCount,scheduleTodayTomorrow:scheduleTodayTomorrow};
     function metric(key,cls,icon,val,small,label,go){
       var gs=dashboardGoalStatus(cfg,key,currentMap);
       var style=gs?' style="--goal-progress:'+gs.ratio.toFixed(4)+'"':'';
       var done=gs&&gs.done?' done':'';
-      var sub=gs?gs.label:label;
+      var sub=gs?gs.label:(key==='weaning'?'Đã ăn '+weaningAmountText(weaningDaySummary(db,todayStr).consumed):label);
       var quick=key==='pee'||key==='poop'?' data-quick-diaper="'+(key==='pee'?'wet':'dirty')+'" data-quick-date="'+todayStr+'" title="Nhấn giữ để ghi nhanh 1 '+(key==='pee'?'tã ướt':'tã bẩn')+'"':'';
-      return '<div class="bcMetric '+cls+done+'"'+style+quick+' onclick="'+(go||'openCareStatsFromDashboard()')+'"><span class="bcDone">✓</span><div class="ico">'+icon+'</div><div class="val">'+val+(small?'<small>'+small+'</small>':'')+'</div><div class="lab">'+esc(label)+'</div>'+(gs?'<span class="bcGoal">'+esc(sub)+'</span>':'')+'</div>';
+      return '<div class="bcMetric '+cls+done+(key==='weaning'&&!gs?' weaningNoGoal':'')+'"'+style+quick+' onclick="'+(go||'openCareStatsFromDashboard()')+'"><span class="bcDone">✓</span><div class="ico">'+icon+'</div><div class="val">'+val+(small?'<small>'+small+'</small>':'')+'</div><div class="lab">'+esc(label)+'</div>'+((gs||key==='weaning')?'<span class="bcGoal">'+esc(sub)+'</span>':'')+'</div>';
     }
     var renderers={
       feed:function(){return metric('feed','feed','🍼',care.feedMl,'ml',care.feedCount+' cữ bú','openCareStatsFromDashboard(\'feed\')')},
@@ -92,6 +92,7 @@ function renderDashboard(db){
       poop:function(){return metric('poop','poop','💩',care.poop,'','Đi phân','openCareStatsFromDashboard(\'poop\')')},
       pump:function(){return metric('pump','pump','🥛',care.pumpMl,'ml','Hút sữa','openCareStatsFromDashboard(\'pump\')')},
       storedMilk:function(){return metric('storedMilk','milk','🧊',currentMap.storedMl,'ml','Kho hiện tại · '+milkBags.length+' túi','openCareStatsFromDashboard(\'milk\')')},
+      weaning:function(){var sum=weaningDaySummary(db,todayStr),parts=[];if(sum.consumed.g>0)parts.push(smartNum(sum.consumed.g,1)+' g');if(sum.consumed.ml>0)parts.push(smartNum(sum.consumed.ml,1)+' ml');return metric('weaning','weaning','🥣',sum.count,' bữa','Ăn dặm',"openCareStatsFromDashboard('weaning')")},
       medicine:function(){return metric('medicine','medicine','💊',care.medicine,'','Uống thuốc','openCareStatsFromDashboard(\'medicine\')')},
       temperature:function(){return metric('temperature','temperature','🌡️',care.latestTemperature===null?'--':care.latestTemperature,'°C','Đã đo '+care.temperatureCount+(dashboardGoalStatus(cfg,'temperature',currentMap)?(' / '+smartNum(dashboardGoalStatus(cfg,'temperature',currentMap).target,1)+' lần'):' lần'),'openCareStatsFromDashboard(\'temperature\')')},
       spitup:function(){return metric('spitup','spitup','🤮',care.spitup,'','Trớ sữa','openCareStatsFromDashboard(\'spitup\')')},
@@ -107,6 +108,7 @@ function renderDashboard(db){
         poop:{icon:'💩',label:'Đi phân',value:care.poop,unit:'',desc:'Số lần đi phân',action:"openCareStatsFromDashboard('poop')"},
         pump:{icon:'🥛',label:'Hút sữa',value:care.pumpMl,unit:'ml',desc:'Lượng sữa đã hút',action:"openCareStatsFromDashboard('pump')"},
         storedMilk:{icon:'🧊',label:'Kho hiện tại',value:currentMap.storedMl,unit:'ml',desc:milkBags.length+' túi sữa',action:"openCareStatsFromDashboard('milk')"},
+        weaning:{icon:'🥣',label:'Ăn dặm',value:care.weaningCount,unit:' bữa',desc:'Đã ăn '+weaningAmountText(weaningDaySummary(db,todayStr).consumed),action:"openCareStatsFromDashboard('weaning')"},
         medicine:{icon:'💊',label:'Uống thuốc',value:care.medicine,unit:'',desc:'Số lần uống thuốc',action:"openCareStatsFromDashboard('medicine')"},
         temperature:{icon:'🌡️',label:'Thân nhiệt',value:care.latestTemperature===null?'--':care.latestTemperature,unit:'°C',desc:'Đã đo '+care.temperatureCount+' lần',action:"openCareStatsFromDashboard('temperature')"},
         spitup:{icon:'🤮',label:'Trớ sữa',value:care.spitup,unit:'',desc:'Số lần trớ sữa',action:"openCareStatsFromDashboard('spitup')"},
@@ -132,7 +134,7 @@ function renderDashboard(db){
       var title=esc(x.label),val=esc(x.value),units=esc(x.unit),goalText=esc(secondary);
       var attrs=key==='pee'||key==='poop'?' data-quick-diaper="'+(key==='pee'?'wet':'dirty')+'" data-quick-date="'+esc(todayStr)+'"':'';
       var wasteLabel=key==='feed'?', Đã bỏ '+smartNum(waste,1)+' ml':'';
-      return '<div class="bcFeaturedMetric bcFeatured-'+esc(key)+'" role="button" tabindex="0" aria-label="'+title+' '+val+units+', '+goalText+wasteLabel+'"'+attrs+' onclick="'+x.action+'" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();'+x.action+'}">'+
+      return '<div class="bcFeaturedMetric bcFeatured-'+esc(key)+(key==='weaning'&&!gs?' bcWeaningNoGoal':'')+'" role="button" tabindex="0" aria-label="'+title+' '+val+units+', '+goalText+wasteLabel+'"'+attrs+' onclick="'+x.action+'" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();'+x.action+'}">'+
         '<div class="bcFeaturedArtwork" aria-hidden="true">'+x.icon+'</div>'+
         '<div class="bcFeaturedBody"><div class="bcFeaturedHeading">'+title+'</div>'+
         '<div class="bcFeaturedValue">'+val+'<small>'+units+'</small></div><div class="bcFeaturedSub">'+(key==='feed'?esc(care.feedCount+' cữ bú')+(gs?' · '+goalText:''):goalText)+'</div></div>'+

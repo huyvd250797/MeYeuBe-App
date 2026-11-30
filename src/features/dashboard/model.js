@@ -14,7 +14,7 @@ function dashboardGoalStatus(cfg,key,currentMap){
   else if(key==='pump')cur=currentMap.pumpMl;
   else if(key==='storedMilk')cur=currentMap.storedMl;
   else if(key==='urgentMilk')cur=currentMap.urgent;
-  else if(key==='medicine')cur=currentMap.medicine;
+  else if(key==='medicine')cur=currentMap.medicine;else if(key==='weaning')cur=currentMap.weaningCount;
   else if(key==='temperature')cur=currentMap.temperatureCount;
   else if(key==='schedule')cur=currentMap.scheduleTodayTomorrow;
   var ratio=target>0?Math.min(1,cur/target):0;

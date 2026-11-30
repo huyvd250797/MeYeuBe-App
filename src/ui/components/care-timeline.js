@@ -10,6 +10,7 @@ function renderCareStats(db,keepDetail){var box=byId('careStatsBox');if(!box)ret
   '<div class="careStatBox '+(selected==='pee'?'active':'')+'" onclick="renderCareStatDetail(\'pee\',\''+date+'\')"><div class="ico">💧</div><b>'+s.pee+'</b><span>lần tè</span></div>'+ 
   '<div class="careStatBox '+(selected==='poop'?'active':'')+'" onclick="renderCareStatDetail(\'poop\',\''+date+'\')"><div class="ico">💩</div><b>'+s.poop+'</b><span>lần phân</span></div>'+ 
   '<div class="careStatBox '+(selected==='sleep'?'active':'')+'" onclick="renderCareStatDetail(&quot;sleep&quot;,&quot;'+date+'&quot;)"><div class="ico">😴</div><b>'+fmtMinutes(s.sleepMin)+'</b><span>tổng ngủ</span></div>'+ 
+  '<div class="careStatBox '+(selected==='weaning'?'active':'')+'" onclick="renderCareStatDetail(\'weaning\',\''+date+'\')"><div class="ico">🥣</div><b>'+s.weaningCount+' bữa</b><span>Đã ăn '+weaningAmountText(weaningDaySummary(db,date).consumed)+'</span></div>'+ 
   '<div class="careStatBox '+(selected==='medicine'?'active':'')+'" onclick="renderCareStatDetail(&quot;medicine&quot;,&quot;'+date+'&quot;)"><div class="ico">💊</div><b>'+s.medicine+'</b><span>lần uống thuốc</span></div>'+ 
   '<div class="careStatBox '+(selected==='temperature'?'active':'')+'" onclick="renderCareStatDetail(&quot;temperature&quot;,&quot;'+date+'&quot;)"><div class="ico">🌡️</div><b>'+(s.latestTemperature===null?'--':s.latestTemperature+'°C')+'</b><span>'+s.temperatureCount+' lần đo</span></div>'+ 
   '<div class="careStatBox '+(selected==='spitup'?'active':'')+'" onclick="renderCareStatDetail(&quot;spitup&quot;,&quot;'+date+'&quot;)"><div class="ico">🤮</div><b>'+s.spitup+'</b><span>lần trớ</span></div></div>';
@@ -27,7 +28,8 @@ var TL10_QUICK_FILTERS=[
   {value:'diaper',label:'Thay tã',icon:'🧷'},
   {value:'pump',label:'Hút sữa',icon:'🥛'},
   {value:'sleep',label:'Ngủ',icon:'🛏️'},
-  {value:'medicine',label:'Thuốc',icon:'💊'}
+  {value:'medicine',label:'Thuốc',icon:'💊'},
+  {value:'weaning',label:'Ăn dặm',icon:'🥣'}
 ];
 function tl10FilterValue(){
   var el=byId('careFilterType');

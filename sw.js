@@ -1,5 +1,5 @@
-/* V17.22.64: Selectable Featured Care Dashboard, atomic app-shell install and offline fallback. */
-const BUILD='17.22.64';
+/* V17.22.65: Selectable Featured Care Dashboard, atomic app-shell install and offline fallback. */
+const BUILD='17.22.65';
 const CACHE_NAME='meyeube-v'+BUILD;
 const ASSETS=[
   './src/styles/splash-all-v47.css',
@@ -7,6 +7,7 @@ const ASSETS=[
   './src/styles/dashboard-featured-v53.css',
   './src/styles/dashboard-featured-seasons-v56.css',
   './src/styles/medication-reminder-v61.css',
+  './src/styles/weaning-v65.css',
   './src/features/notifications/medication-core.js',
   './src/features/notifications/medication-ui.js',
   './src/features/seasonal/motion-canvas.js',

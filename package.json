@@ -1,7 +1,7 @@
 {
   "name": "me-yeu-be",
-  "version": "17.22.64",
-  "description": "MeYeuBe — Push Delivery Diagnostics and Recovery",
+  "version": "17.22.65",
+  "description": "MeYeuBe — Weaning Journal and Dashboard Statistics",
   "main": "app.js",
   "directories": {
     "doc": "docs"

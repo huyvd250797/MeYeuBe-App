@@ -1,4 +1,4 @@
-var APP_VERSION="17.22.64";
+var APP_VERSION="17.22.65";
 var KEY='meYeuBePWA_v4';
 function localDateISO(date){
   var d=date||new Date();
@@ -533,7 +533,7 @@ function openScheduleFromDashboard(){
 
 /* ===================== 🧷 Thay tã — nâng cấp giao diện nhập nhanh (V11.2.0) ===================== */
 function careTypeMeta(type){
-  var map={feed:{icon:'🍼',label:'Bé bú'},pump:{icon:'🥛',label:'Hút sữa'},sleep:{icon:'😴',label:'Ngủ'},diaper:{icon:'🧷',label:'Thay tã'},pee:{icon:'💧',label:'Đi tè'},poop:{icon:'💩',label:'Đi phân'},milk:{icon:'🧊',label:'Kho sữa'},medicine:{icon:'💊',label:'Uống thuốc'},temperature:{icon:'🌡️',label:'Thân nhiệt'},spitup:{icon:'🤮',label:'Trớ sữa'},transfer:{icon:'🔄',label:'Chuyển sữa'}};
+  var map={feed:{icon:'🍼',label:'Bé bú'},pump:{icon:'🥛',label:'Hút sữa'},sleep:{icon:'😴',label:'Ngủ'},diaper:{icon:'🧷',label:'Thay tã'},pee:{icon:'💧',label:'Đi tè'},poop:{icon:'💩',label:'Đi phân'},milk:{icon:'🧊',label:'Kho sữa'},medicine:{icon:'💊',label:'Uống thuốc'},weaning:{icon:'🥣',label:'Ăn dặm'},temperature:{icon:'🌡️',label:'Thân nhiệt'},spitup:{icon:'🤮',label:'Trớ sữa'},transfer:{icon:'🔄',label:'Chuyển sữa'}};
   return map[type]||{icon:'📝',label:'Ghi nhận'};
 }
 function selectCareType(type){
@@ -561,7 +561,7 @@ function syncCareFormChromeForType(type){
   try{renderCareTimerState()}catch(e){}
 }
 function syncCareDateTimeRowsForType(type){
-  var isDiaper=type==='diaper';
+  var isDiaper=type==='diaper'||type==='weaning';
   var endRow=byId('careEndTimeRow'),durRow=byId('careDurationRow'),dateLabel=byId('cDateLabel'),timeLabel=byId('cTimeFromLabel');
   if(endRow)endRow.classList.toggle('hidden',isDiaper);
   if(durRow)durRow.classList.toggle('hidden',isDiaper);
@@ -894,6 +894,33 @@ function syncCareNoteCount(){
   out.textContent=String((note.value||'').length)+'/200';
 }
 
+function updateWeaningPreview(){
+  var prepared=Number((byId('cWeanPrepared')&&byId('cWeanPrepared').value)||0);
+  var consumed=Number((byId('cWeanConsumed')&&byId('cWeanConsumed').value)||0);
+  var unit=(byId('cWeanUnit')&&byId('cWeanUnit').value)||'g';
+  var target=byId('weanAmountPreview');if(!target)return;
+  var ready=byId('cWeanPrepared')&&byId('cWeanPrepared').value!==''&&byId('cWeanConsumed')&&byId('cWeanConsumed').value!=='';
+  target.classList.toggle('warn',Boolean(ready&&(consumed>prepared||prepared<=0||consumed<0)));
+  target.textContent=!ready?'Nhập lượng chuẩn bị và lượng đã ăn để tính phần còn thừa.':
+    (consumed>prepared?'Lượng đã ăn không được vượt lượng chuẩn bị.':
+    (prepared<=0||consumed<0?'Vui lòng nhập lượng hợp lệ.':
+      'Đã ăn '+smartNum(consumed,1)+' '+unit+' · Còn thừa '+smartNum(prepared-consumed,1)+' '+unit));
+}
+function weaningDaySummary(db,date){
+  var sum={count:0,prepared:{g:0,ml:0},consumed:{g:0,ml:0},leftover:{g:0,ml:0},liked:0,rejected:0};
+  (db&&db.careEvents||[]).forEach(function(x){
+    if(!x||x.type!=='weaning'||(x.startDate||x.date)!==date)return;
+    var unit=x.unit==='ml'?'ml':'g',e=x.extra||{},prepared=Number(e.prepared||0),consumed=Number(x.amount||0);
+    if(!isFinite(prepared)||prepared<0)prepared=0;if(!isFinite(consumed)||consumed<0)consumed=0;
+    sum.count++;sum.prepared[unit]+=prepared;sum.consumed[unit]+=consumed;
+    sum.leftover[unit]+=Math.max(0,prepared-consumed);
+    if(e.reaction==='Thích')sum.liked++;if(e.reaction==='Từ chối')sum.rejected++;
+  });
+  return sum;
+}
+function weaningAmountText(group){
+  return ['g','ml'].filter(function(u){return Number(group&&group[u]||0)>0}).map(function(u){return smartNum(group[u],1)+' '+u}).join(' · ')||'0';
+}
 function renderCareDynamicFields(type,db){
   var box=byId('careDynamicFields');if(!box)return;type=type||window.__careSelectedType||'feed';db=db||load();
   if(type==='feed'){
@@ -944,6 +971,23 @@ function renderCareDynamicFields(type,db){
     selectDiaperType(prevDiaperType);
     diaperSetAmount(prevAmount);
   }
+  else if(type==='weaning') {
+    box.innerHTML='<div class="weanForm">'+
+      '<div class="weanSection"><div class="weanHead"><span>🥣</span><div><b>Nhật ký ăn dặm</b><small>Ghi nhận lượng thực tế, không áp chỉ tiêu mặc định.</small></div></div>'+
+      '<div class="row"><div><label for="cWeanMeal">Bữa ăn *</label><select id="cWeanMeal"><option value="Sáng">Bữa sáng</option><option value="Trưa">Bữa trưa</option><option value="Chiều">Bữa chiều</option><option value="Tối">Bữa tối</option><option value="Phụ">Bữa phụ</option></select></div><div><label for="cWeanMethod">Phương pháp</label><select id="cWeanMethod"><option value="Truyền thống">Truyền thống</option><option value="BLW">BLW</option><option value="Kết hợp">Kết hợp</option></select></div></div>'+
+      '<label for="cWeanDish">Tên món ăn *</label><input id="cWeanDish" maxlength="120" placeholder="Ví dụ: Bí đỏ nghiền" autocomplete="off">'+
+      '<label for="cWeanIngredients">Nguyên liệu</label><textarea id="cWeanIngredients" rows="2" maxlength="500" placeholder="Ví dụ: Bí đỏ, nước dùng (ngăn cách bằng dấu phẩy)"></textarea></div>'+
+      '<div class="weanSection"><div class="weanTitle">⚖️ Lượng ăn</div><div class="weanAmountGrid">'+
+      '<div><label for="cWeanPrepared">Đã chuẩn bị *</label><input id="cWeanPrepared" type="number" inputmode="decimal" min="0.1" max="9999" step="0.1" placeholder="Ví dụ: 60" oninput="updateWeaningPreview()"></div>'+
+      '<div><label for="cWeanConsumed">Bé đã ăn *</label><input id="cWeanConsumed" type="number" inputmode="decimal" min="0" max="9999" step="0.1" placeholder="Ví dụ: 45" oninput="updateWeaningPreview()"></div>'+
+      '<div><label for="cWeanUnit">Đơn vị chung</label><select id="cWeanUnit" onchange="updateWeaningPreview()"><option value="g">g</option><option value="ml">ml</option></select></div></div>'+
+      '<div id="weanAmountPreview" class="weanAmountPreview" role="status" aria-live="polite">Nhập lượng chuẩn bị và lượng đã ăn để tính phần còn thừa.</div>'+ 
+      '<p class="weanHint">Một bữa dùng cùng một đơn vị cho lượng chuẩn bị, đã ăn và còn thừa. App không cộng g và ml thành một tổng.</p></div>'+
+      '<div class="weanSection"><div class="weanTitle">💗 Phản ứng của bé</div>'+ 
+      '<div class="row"><div><label for="cWeanReaction">Mức độ chấp nhận</label><select id="cWeanReaction"><option value="Thích">Thích</option><option value="Bình thường" selected>Bình thường</option><option value="Không thích">Không thích</option><option value="Từ chối">Từ chối ăn</option></select></div><div><label for="cWeanSymptoms">Biểu hiện sau ăn</label><select id="cWeanSymptoms"><option value="">Không ghi nhận</option><option value="Bình thường">Bình thường</option><option value="Nôn / trớ">Nôn / trớ</option><option value="Nổi mẩn">Nổi mẩn</option><option value="Tiêu chảy">Tiêu chảy</option><option value="Khác">Khác (ghi chú bên dưới)</option></select></div></div>'+
+      '<p class="weanHint">Nếu có triệu chứng đáng lo ngại, liên hệ cơ sở y tế. Ghi nhận phản ứng không thay thế chẩn đoán.</p>'+ 
+      '<p class="weanHint">📷 Có thể đính kèm ảnh bữa ăn từ <b>Nhật ký chăm sóc → ⋯ → Thêm ảnh</b> sau khi lưu.</p></div></div>';
+  }
   else if(type==='medicine') box.innerHTML='<div class="row3"><div><label>Tên thuốc / vitamin *</label><input id="cMedicineName" placeholder="Ví dụ: Vitamin D3"></div><div><label>Liều lượng *</label><input id="cMedicineDose" type="number" min="0" step="0.1" placeholder="Ví dụ: 1"></div><div><label>Đơn vị</label><input id="cMedicineUnit" placeholder="giọt / ml / viên"></div></div>';
   else if(type==='temperature') box.innerHTML='<div class="row"><div><label>Nhiệt độ (°C) *</label><input id="cTemperature" type="number" min="30" max="45" step="0.1" placeholder="Ví dụ: 37.2"></div><div><label>Vị trí đo</label><select id="cTemperatureSite"><option value="Nách">Nách</option><option value="Trán">Trán</option><option value="Tai">Tai</option><option value="Miệng">Miệng</option><option value="Hậu môn">Hậu môn</option></select></div></div>';
   else if(type==='spitup') box.innerHTML='<div class="row3"><div><label>Mức độ *</label><select id="cSpitupLevel"><option value="Ít">Ít</option><option value="Vừa">Vừa</option><option value="Nhiều">Nhiều</option></select></div><div><label>Sau bú (phút)</label><input id="cSpitupAfter" type="number" min="0" step="1" placeholder="Ví dụ: 15"></div><div><label>Dạng</label><select id="cSpitupType"><option value="Trớ">Trớ</option><option value="Nôn">Nôn</option></select></div></div>';
@@ -973,7 +1017,7 @@ function resetCareForm(){setValSafe('careEditIndex','');setValSafe('careLinkedBa
 function minutesBetweenTimes(f,t){if(!f||!t)return 0;var a=f.split(':').map(Number),b=t.split(':').map(Number);var m1=a[0]*60+a[1],m2=b[0]*60+b[1];if(m2<m1)m2+=1440;return Math.max(0,m2-m1)}
 function fmtMinutes(min){min=Math.round(min||0);var h=Math.floor(min/60),m=min%60;return h? h+'h'+String(m).padStart(2,'0') : m+' phút'}
 function newCareId(prefix){return (prefix||'CE')+'_'+Date.now()+'_'+Math.random().toString(16).slice(2,7)}
-/* V17.22.64 — Unified bottle capacity warning for the pump form and server rejection. */
+/* V17.22.65 — Unified bottle capacity warning for the pump form and server rejection. */
 function mybPumpCapacityMessage(container, amount){
   if(!container||container.kind!=='binh')return '';
   var stored=(container.capacity!==undefined&&container.capacity!==null)?container.capacity:container.capacityMl;
@@ -1010,6 +1054,25 @@ function getCareEventFromForm(db){
   if(type==='pump'){item.unit='ml';item.source='pump';item.extra.containerId=(byId('cContainerId')&&byId('cContainerId').value)||'';if(!item.extra.containerId){showToast('Vui lòng chọn bình hoặc túi đựng sữa','warn');return null}var __pumpC=mcFind(db,item.extra.containerId),__linked=(byId('careLinkedBagId')&&byId('careLinkedBagId').value)||'';var __pumpCapacityWarning=mybPumpCapacityMessage(__pumpC,item.amount);if(__pumpCapacityWarning){showToast(__pumpCapacityWarning,'warn');return null}if(__pumpC&&__pumpC.kind==='binh'&&mcIsBusyForPump(db,item.extra.containerId,__linked)){showToast('Bình "'+__pumpC.name+'" đang còn sữa. Vui lòng chọn bình rỗng hoặc túi trữ sữa.','warn');return null}item.extra.side=(byId('cPumpSide')&&byId('cPumpSide').value)||'';var __isNewPump=isNewPumpForm();item.storage=__isNewPump?'Ngăn mát':((byId('cStorage')&&byId('cStorage').value)||'');if(!item.storage){showToast('Vui lòng chọn vị trí bảo quản','warn');return null}item.status='Đang bảo quản';if(byId('cStatus'))byId('cStatus').value='Đang bảo quản';item.extra.expireDate=__isNewPump?pumpFridgeExpire24hFrom(item.startDate||item.date,item.timeFrom):((byId('cExpireDate')&&byId('cExpireDate').value)||milkExpireDateTimeFor(item.storage));if(item.amount<=0){showToast('Vui lòng nhập số ml hút sữa','warn');return null}}
   if(type==='sleep'){item.unit='phút';if(timeTo){item.amount=minutesBetweenDateTimes(startDate,timeFrom,endDate,timeTo);item.status='Bé đã dậy'}else{item.timeTo='';item.endDate=startDate;item.amount=0;item.status='Bé đang ngủ'}}
   if(type==='diaper'){item.unit='tã';item.amount=item.amount||1;item.extra.diaperType=(byId('cDiaperType')&&byId('cDiaperType').value)||'wet';item.extra.pee=diaperPeeCount(item);item.extra.poop=diaperPoopCount(item)}
+  if(type==='weaning'){
+    var dish=((byId('cWeanDish')&&byId('cWeanDish').value)||'').trim();
+    var meal=(byId('cWeanMeal')&&byId('cWeanMeal').value)||'Sáng';
+    var method=(byId('cWeanMethod')&&byId('cWeanMethod').value)||'Truyền thống';
+    var unit=(byId('cWeanUnit')&&byId('cWeanUnit').value)||'g';
+    var pInput=byId('cWeanPrepared')&&byId('cWeanPrepared').value;
+    var cInput=byId('cWeanConsumed')&&byId('cWeanConsumed').value;
+    var prepared=Number(pInput),consumed=Number(cInput);
+    if(!dish){showToast('Vui lòng nhập tên món ăn.','warn');return null}
+    if(!['g','ml'].includes(unit)){showToast('Đơn vị ăn dặm không hợp lệ.','warn');return null}
+    if(!pInput||cInput===''||cInput===null||!isFinite(prepared)||!isFinite(consumed)||prepared<=0||consumed<0||consumed>prepared||prepared>9999){
+      showToast('Lượng ăn không hợp lệ: đã ăn phải từ 0 đến lượng chuẩn bị.','warn');return null;
+    }
+    item.amount=consumed;item.unit=unit;item.timeTo='';item.endDate=startDate;
+    item.extra={dish:dish,meal:meal,method:method,
+      ingredients:((byId('cWeanIngredients')&&byId('cWeanIngredients').value)||'').split(',').map(function(t){return t.trim()}).filter(Boolean).slice(0,30),
+      prepared:prepared,leftover:Math.max(0,prepared-consumed),reaction:(byId('cWeanReaction')&&byId('cWeanReaction').value)||'Bình thường',
+      symptoms:(byId('cWeanSymptoms')&&byId('cWeanSymptoms').value)||''};
+  }
   if(type==='medicine'){item.extra.name=(byId('cMedicineName')&&byId('cMedicineName').value||'').trim();item.amount=Number((byId('cMedicineDose')&&byId('cMedicineDose').value)||0);item.unit=(byId('cMedicineUnit')&&byId('cMedicineUnit').value||'').trim();if(!item.extra.name||item.amount<=0){showToast('Vui lòng nhập tên thuốc và liều lượng','warn');return null}}
   if(type==='temperature'){item.amount=Number((byId('cTemperature')&&byId('cTemperature').value)||0);item.unit='°C';item.extra.site=(byId('cTemperatureSite')&&byId('cTemperatureSite').value)||'Nách';if(item.amount<30||item.amount>45){showToast('Nhiệt độ không hợp lệ','warn');return null}}
   if(type==='spitup'){item.amount=1;item.unit='lần';item.extra.level=(byId('cSpitupLevel')&&byId('cSpitupLevel').value)||'Ít';item.extra.afterFeedMin=Number((byId('cSpitupAfter')&&byId('cSpitupAfter').value)||0);item.extra.kind=(byId('cSpitupType')&&byId('cSpitupType').value)||'Trớ'}
@@ -1153,7 +1216,7 @@ function editCareEvent(i){openCareFormModal('feed',Number(i))}
 function copyCareEvent(i){var x=load().careEvents[i];if(!x)return;editCareEvent(i);setValSafe('careEditIndex','');setValSafe('careLinkedBagId','');window.__careFormIsCopy=true;syncCareFormTitle();byId('careEditBadge').classList.add('hidden');showToast('Đã sao chép, bấm Lưu để tạo dòng mới','success')}
 function deleteCareEvent(i){if(!confirm('Xóa ghi nhận chăm sóc này?'))return;var db=load(),old=db.careEvents[i];if(!old){showToast('Không tìm thấy dữ liệu','error');return}var __udBefore=JSON.stringify(db);if(old.type==='transfer'){if(!tfReleaseTransfer(db,old))return;db.careEvents.splice(i,1);save(db);udShow('Đã xóa giao dịch chuyển sữa.',__udBefore);showToast('Xóa ghi nhận thành công','success');return}if(old.type==='pump'&&old.linkedBagId){var bag=findMilkBag(db,old.linkedBagId);if(bag&&Number(bag.remaining)!==Number(bag.amount)){showToast('Không thể xóa lần hút sữa vì túi sữa đã được sử dụng một phần','warn');return}db.milkInventory=(db.milkInventory||[]).filter(function(b){return b.id!==old.linkedBagId})}else{releaseCareInventory(db,old)}db.careEvents.splice(i,1);save(db);udShow('Đã xóa '+careTypeMeta(old.type).label+'.',__udBefore);showToast('Xóa ghi nhận thành công','success')}
 function eventDateRangeLabel(x){var sd=x.startDate||x.date||'',ed=x.endDate||sd;var tf=x.timeFrom||'',tt=x.timeTo||'';if(x&&x.type==='sleep'&&!tt)return (sd?fmtDate(sd)+' ':'')+tf+' → Bé đang ngủ';if(ed&&sd&&ed!==sd)return fmtDate(sd)+' '+tf+' → '+fmtDate(ed)+' '+tt;return (timeRangeOf(x)||tf||'')}
-function careEventText(x){var m=careTypeMeta(x.type),txt='';if(x.type==='feed'){txt=(x.source==='direct'?'Bú mẹ trực tiếp':x.source==='stored'?'Bú từ kho sữa':'Sữa công thức')+(x.amount?(' · '+x.amount+'ml'):'');if(x.source==='stored'){var srcs=bagSourcesFromEvent(x),count=srcs.length,bagDiscard=srcs.reduce(function(t,s){return t+Number(s.discardMl||0)},0);var taken=Number((x.extra&&x.extra.takenMl)||0)||srcs.reduce(function(t,s){return t+Number(s.usedMl||0)},0);txt+=' · '+count+' túi sữa';if(taken>0)txt+=' · lấy ra '+taken+'ml';if(Number(x.wasteMl||0)>0)txt+=' · bỏ '+x.wasteMl+'ml (bé không bú hết)';if(bagDiscard>0)txt+=' · hủy '+bagDiscard+'ml còn lại trong túi'}}else if(x.type==='pump')txt='Hút '+(x.amount||0)+'ml · '+(x.storage||'')+' · '+(x.status||'');else if(x.type==='sleep')txt=(x.timeTo?'Ngủ '+fmtMinutes(x.amount||0):'Bé đang ngủ');else if(x.type==='diaper'){var pee=diaperPeeCount(x),poop=diaperPoopCount(x);txt=(x.amount||1)+' tã · '+diaperTypeLabel((x.extra&&x.extra.diaperType)||'wet')+' · tự tính: 💧 '+pee+' / 💩 '+poop}else if(x.type==='pee')txt=(x.amount||1)+' lần tè (dữ liệu cũ)';else if(x.type==='poop')txt=(x.amount||1)+' lần phân (dữ liệu cũ)'+((x.extra&&x.extra.color)?' · '+x.extra.color:'')+((x.extra&&x.extra.texture)?' · '+x.extra.texture:'');else if(x.type==='medicine')txt=((x.extra&&x.extra.name)||'Thuốc')+' · '+(x.amount||0)+' '+(x.unit||'');else if(x.type==='temperature')txt=(x.amount||0)+'°C · '+((x.extra&&x.extra.site)||'');else if(x.type==='spitup')txt=((x.extra&&x.extra.kind)||'Trớ')+' · '+((x.extra&&x.extra.level)||'Ít')+((x.extra&&x.extra.afterFeedMin)?' · sau bú '+x.extra.afterFeedMin+' phút':'');else if(x.type==='transfer'){var tx=x.extra||{};txt=(tx.fromName||'--')+' → '+(tx.toName||'--')+' · '+(x.amount||0)+'ml'+(tx.storage?' · '+tx.storage:'')+(tx.sourceEmptied?' · nguồn đã chuyển hết':'')}return txt}
+function careEventText(x){var m=careTypeMeta(x.type),txt='';if(x.type==='feed'){txt=(x.source==='direct'?'Bú mẹ trực tiếp':x.source==='stored'?'Bú từ kho sữa':'Sữa công thức')+(x.amount?(' · '+x.amount+'ml'):'');if(x.source==='stored'){var srcs=bagSourcesFromEvent(x),count=srcs.length,bagDiscard=srcs.reduce(function(t,s){return t+Number(s.discardMl||0)},0);var taken=Number((x.extra&&x.extra.takenMl)||0)||srcs.reduce(function(t,s){return t+Number(s.usedMl||0)},0);txt+=' · '+count+' túi sữa';if(taken>0)txt+=' · lấy ra '+taken+'ml';if(Number(x.wasteMl||0)>0)txt+=' · bỏ '+x.wasteMl+'ml (bé không bú hết)';if(bagDiscard>0)txt+=' · hủy '+bagDiscard+'ml còn lại trong túi'}}else if(x.type==='pump')txt='Hút '+(x.amount||0)+'ml · '+(x.storage||'')+' · '+(x.status||'');else if(x.type==='sleep')txt=(x.timeTo?'Ngủ '+fmtMinutes(x.amount||0):'Bé đang ngủ');else if(x.type==='diaper'){var pee=diaperPeeCount(x),poop=diaperPoopCount(x);txt=(x.amount||1)+' tã · '+diaperTypeLabel((x.extra&&x.extra.diaperType)||'wet')+' · tự tính: 💧 '+pee+' / 💩 '+poop}else if(x.type==='pee')txt=(x.amount||1)+' lần tè (dữ liệu cũ)';else if(x.type==='poop')txt=(x.amount||1)+' lần phân (dữ liệu cũ)'+((x.extra&&x.extra.color)?' · '+x.extra.color:'')+((x.extra&&x.extra.texture)?' · '+x.extra.texture:'');else if(x.type==='weaning'){var w=x.extra||{};txt=(w.dish||'Món ăn')+' · '+(w.meal||'')+' · đã ăn '+smartNum(x.amount||0,1)+' '+(x.unit||'g')+' / '+smartNum(w.prepared||0,1)+' '+(x.unit||'g')+' · '+(w.reaction||'');}else if(x.type==='medicine')txt=((x.extra&&x.extra.name)||'Thuốc')+' · '+(x.amount||0)+' '+(x.unit||'');else if(x.type==='temperature')txt=(x.amount||0)+'°C · '+((x.extra&&x.extra.site)||'');else if(x.type==='spitup')txt=((x.extra&&x.extra.kind)||'Trớ')+' · '+((x.extra&&x.extra.level)||'Ít')+((x.extra&&x.extra.afterFeedMin)?' · sau bú '+x.extra.afterFeedMin+' phút':'');else if(x.type==='transfer'){var tx=x.extra||{};txt=(tx.fromName||'--')+' → '+(tx.toName||'--')+' · '+(x.amount||0)+'ml'+(tx.storage?' · '+tx.storage:'')+(tx.sourceEmptied?' · nguồn đã chuyển hết':'')}return txt}
 function sortedCareEvents(db){return (db.careEvents||[]).map(function(x,i){var y=Object.assign({},x);y._idx=i;return y}).sort(function(a,b){return (((b.startDate||b.date||'')+(b.timeFrom||'')).localeCompare((a.startDate||a.date||'')+(a.timeFrom||'')))})}
 /* V16 component: renderCareTimeline → src/ui/components */
 /* V17.8 owner: src/features/care/model.js :: dayBoundsMs */
@@ -1272,6 +1335,7 @@ function careRecordHeadline(db,x,type,date){
     h.ico='🧷';h.tone='amber';h.badge=(x.amount||1)+' tã';
     h.title=diaperTypeLabel((x.extra&&x.extra.diaperType)||'wet');
     h.sub='Đi tè '+diaperPeeCount(x)+' · Đi phân '+diaperPoopCount(x);
+  }else if(t==='weaning'){var wx=x.extra||{};h.ico='🥣';h.tone='pink';h.title=wx.dish||'Ăn dặm';h.badge=wx.meal||'Bữa ăn';h.sub='Đã ăn '+smartNum(x.amount||0,1)+' '+(x.unit||'g')+' · '+(wx.reaction||'');
   }else if(t==='medicine'){
     h.ico='💊';h.tone='rose';h.badge=(x.amount||0)+' '+(x.unit||'');
     h.title=((x.extra&&x.extra.name)||'Thuốc / vitamin');h.sub='';
@@ -1394,6 +1458,7 @@ function careOverviewCells(db,type,date,arr){
     var c=arr.reduce(function(t,x){return t+Number(x._derivedAmount||x.amount||1)},0),m=careTypeMeta(type);
     return [{ico:m.icon,tone:'pink',v:c+' lần',l:'Tổng '+m.label.toLowerCase()},{ico:'🔁',tone:'rose',v:n+' bản ghi',l:'Số bản ghi'}];
   }
+  if(type==='weaning'){var ws=weaningDaySummary(db,date);return [{ico:'🥣',tone:'pink',v:ws.count+' bữa',l:'Số bữa'},{ico:'🍽️',tone:'rose',v:weaningAmountText(ws.consumed),l:'Đã ăn'},{ico:'🥄',tone:'blue',v:weaningAmountText(ws.leftover),l:'Còn thừa'},{ico:'💗',tone:'amber',v:ws.liked+' bữa',l:'Bé thích'}]}
   if(type==='medicine')return [{ico:'💊',tone:'pink',v:n+' lần',l:'Số lần uống'},{ico:'🕐',tone:'rose',v:(arr[0]&&arr[0].timeFrom)||'--',l:'Gần nhất'}];
   if(type==='temperature'){
     var vals=arr.map(function(x){return Number(x.amount||0)}).filter(function(v){return v>0});
@@ -1414,12 +1479,13 @@ function careDetailHtml(db,x){var displayType=x._derivedType||x.type;var meta=ca
   if(x.type==='diaper'){var pee=diaperPeeCount(x),poop=diaperPoopCount(x);rows.push('Số tã: '+(x.amount||1));rows.push('Loại tã: '+diaperTypeLabel((x.extra&&x.extra.diaperType)||'wet'));rows.push('Tự động cộng: đi tè +'+pee+' / đi phân +'+poop);if(x._derivedType==='pee')rows.push('Chi tiết đang xem: Đi tè +'+pee);if(x._derivedType==='poop')rows.push('Chi tiết đang xem: Đi phân +'+poop);}
   if(x.type==='pee'){rows.push('Số lần tè: '+(x.amount||1)+' (dữ liệu cũ)');}
   if(x.type==='poop'){rows.push('Số lần phân: '+(x.amount||1)+' (dữ liệu cũ)');if(x.extra&&x.extra.color)rows.push('Màu phân: '+x.extra.color);if(x.extra&&x.extra.texture)rows.push('Tính chất: '+x.extra.texture);}
+  if(x.type==='weaning'){var w=x.extra||{};rows.push('Tên món: '+(w.dish||'--'));rows.push('Bữa: '+(w.meal||'--'));rows.push('Phương pháp: '+(w.method||'--'));rows.push('Nguyên liệu: '+(Array.isArray(w.ingredients)?w.ingredients.join(', '):(w.ingredients||'--')));rows.push('Chuẩn bị: '+smartNum(w.prepared||0,1)+' '+(x.unit||'g'));rows.push('Đã ăn: '+smartNum(x.amount||0,1)+' '+(x.unit||'g'));rows.push('Còn thừa: '+smartNum(Math.max(0,Number(w.prepared||0)-Number(x.amount||0)),1)+' '+(x.unit||'g'));rows.push('Phản ứng: '+(w.reaction||'--'));if(w.symptoms)rows.push('Biểu hiện sau ăn: '+w.symptoms);}
   if(x.type==='medicine'){rows.push('Tên thuốc / vitamin: '+((x.extra&&x.extra.name)||'--'));rows.push('Liều lượng: '+(x.amount||0));rows.push('Đơn vị: '+(x.unit||'--'));}
   if(x.type==='temperature'){rows.push('Nhiệt độ: '+(x.amount||0)+(x.unit||'°C'));rows.push('Vị trí đo: '+((x.extra&&x.extra.site)||'--'));}
   if(x.type==='spitup'){rows.push('Mức độ: '+((x.extra&&x.extra.level)||'--'));rows.push('Dạng: '+((x.extra&&x.extra.kind)||'Trớ'));if(x.extra&&Number(x.extra.afterFeedMin)>=0)rows.push('Sau bú: '+Number(x.extra.afterFeedMin||0)+' phút');}
   return '<div class="careDetailItem"><b>'+esc(meta.icon+' '+meta.label)+' · '+esc(fmtDate(x.startDate||x.date))+'</b><small>'+rows.map(esc).join('<br>')+'</small>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+'</div>';
 }
-function careTypeOptionsHtml(selected){var types=['feed','pump','milk','sleep','diaper','pee','poop','medicine','temperature','spitup'];return types.map(function(t){var m=careTypeMeta(t);var label=m.icon+' '+m.label+((t==='pee'||t==='poop')?' (tự tính từ Thay tã)':'');return '<option value="'+esc(t)+'" '+(selected===t?'selected':'')+'>'+esc(label)+'</option>'}).join('')}
+function careTypeOptionsHtml(selected){var types=['feed','pump','weaning','milk','sleep','diaper','pee','poop','medicine','temperature','spitup'];return types.map(function(t){var m=careTypeMeta(t);var label=m.icon+' '+m.label+((t==='pee'||t==='poop')?' (tự tính từ Thay tã)':'');return '<option value="'+esc(t)+'" '+(selected===t?'selected':'')+'>'+esc(label)+'</option>'}).join('')}
 function closeCareDetailModal(){closeMilkBagDetail();var o=byId('careDetailOverlay');if(o)o.classList.remove('show');document.body.classList.remove('careModalOpen');var y=window.__careModalScrollY||0;document.body.style.top='';document.body.style.left='';document.body.style.right='';document.body.style.width='';if(y)window.scrollTo(0,y)}
 function changeCareDetailFromModal(){var type=(byId('careDetailTypeSelect')&&byId('careDetailTypeSelect').value)||'feed';var date=(byId('careDetailDateSelect')&&byId('careDetailDateSelect').value)||((byId('careStatsDate')&&byId('careStatsDate').value)||today());renderCareStatDetail(type,date)}
 function shiftCareDetailDay(delta){
@@ -1487,8 +1553,8 @@ function renderCareStatDetail(type,date){
   var modal=byId('careDetailModalContent'),overlay=byId('careDetailOverlay');if(modal)modal.innerHTML=content;if(overlay){window.__careModalScrollY=window.scrollY||document.documentElement.scrollTop||0;document.body.style.top='-'+window.__careModalScrollY+'px';document.body.style.left='0';document.body.style.right='0';document.body.style.width='100%';overlay.classList.add('show');document.body.classList.add('careModalOpen')}
 }
 /* V16 component: renderCareStats → src/ui/components */
-function careChartMetric(type,x,date){var a=(date?careEventAmountForDate(type,x,date):Number(x.amount||0));if(type==='feed'||type==='pump')return a;if(type==='sleep')return Math.round((a||0)/60*10)/10;if(type==='diaper')return a||1;if(type==='medicine'||type==='spitup')return 1;if(type==='temperature')return a;if(type==='pee')return x.type==='diaper'?diaperPeeCount(x):(a||1);if(type==='poop')return x.type==='diaper'?diaperPoopCount(x):(a||1);return a}
-function careChartUnit(type){if(type==='feed'||type==='pump')return 'ml';if(type==='sleep')return 'giờ';if(type==='diaper')return 'tã';if(type==='temperature')return '°C';return 'lần'}
+function careChartMetric(type,x,date){var a=(date?careEventAmountForDate(type,x,date):Number(x.amount||0));if(type==='feed'||type==='pump')return a;if(type==='sleep')return Math.round((a||0)/60*10)/10;if(type==='diaper')return a||1;if(type==='medicine'||type==='spitup'||type==='weaning')return 1;if(type==='temperature')return a;if(type==='pee')return x.type==='diaper'?diaperPeeCount(x):(a||1);if(type==='poop')return x.type==='diaper'?diaperPoopCount(x):(a||1);return a}
+function careChartUnit(type){if(type==='feed'||type==='pump')return 'ml';if(type==='sleep')return 'giờ';if(type==='diaper')return 'tã';if(type==='weaning')return 'bữa';if(type==='temperature')return '°C';return 'lần'}
 function careAggValue(db,type,date){var arr=careEventsForDate(db,date,type);return arr.reduce(function(t,x){return t+careChartMetric(type,x,date)},0)}
 function isoMonth(date){return (date||today()).slice(0,7)}
 function lastDayOfMonthISO(ym){var p=ym.split('-').map(Number);return localDateISO(new Date(p[0],p[1],0))}
@@ -1526,8 +1592,8 @@ function syncCareChartControls(){var mode=(byId('careChartMode')&&byId('careChar
    ============================================================ */
 window.CCX = window.CCX || {style:{}, compare:{}, series:{}, type:'feed', _init:false, _tipT:null};
 
-var CCX_TYPES=['feed','pump','milk','sleep','diaper','pee','poop','medicine','temperature','spitup'];
-var CCX_COLORS={feed:'#ec6f9e',sleep:'#9b7fe0',diaper:'#5b9be6',pee:'#4ec3d6',poop:'#a97b5d',pump:'#b9b0b6',milk:'#6fcbe8',medicine:'#e8546a',temperature:'#f0913e',spitup:'#c98fb4'};
+var CCX_TYPES=['feed','pump','weaning','milk','sleep','diaper','pee','poop','medicine','temperature','spitup'];
+var CCX_COLORS={feed:'#ec6f9e',sleep:'#9b7fe0',diaper:'#5b9be6',pee:'#4ec3d6',poop:'#a97b5d',pump:'#b9b0b6',milk:'#6fcbe8',medicine:'#e8546a',weaning:'#df9b74',temperature:'#f0913e',spitup:'#c98fb4'};
 function ccxColor(t){return CCX_COLORS[t]||'#e78aa3';}
 function ccxNum(v){var n=Number(v);return isFinite(n)?n:0;}
 /* Định dạng an toàn: smartNum() gốc cắt nhầm số 0 ở cuối khi làm tròn 0 chữ số (400 -> "4"). */
@@ -1549,12 +1615,12 @@ function ccxInit(){
 
 /* ---------- Goal (mục 10) ---------- */
 function ccxGoal(db,type){
-  var keyMap={feed:'feed',pump:'pump',sleep:'sleep',diaper:'diaper',pee:'pee',poop:'poop',medicine:'medicine',temperature:'temperature',milk:'storedMilk'};
+  var keyMap={weaning:'weaning',feed:'feed',pump:'pump',sleep:'sleep',diaper:'diaper',pee:'pee',poop:'poop',medicine:'medicine',temperature:'temperature',milk:'storedMilk'};
   var key=keyMap[type];if(!key)return null;
   var cfg=getDashboardConfig(db);var g=(cfg.careGoals||{})[key];var def=careGoalDef(key);
   if(!g||!g.enabled||!def||!Number(g.target))return null;
   var mode=g.mode||def.defaultMode;var gunit=goalUnitFor(def,mode);var cunit=careChartUnit(type);
-  var countUnits={'lần':1,'tã':1,'túi':1,'cữ':1,'mục':1};
+  var countUnits={'lần':1,'tã':1,'túi':1,'cữ':1,'mục':1,'bữa':1};
   var ok=false;
   if(cunit==='ml'&&gunit==='ml')ok=true;
   else if(cunit==='giờ'&&gunit==='giờ')ok=true;
@@ -2315,6 +2381,7 @@ var CARE_GOAL_DEFS=[
   {id:'pump',label:'Hút sữa',icon:'🥛',modes:[{id:'ml',label:'Theo ml',unit:'ml'}],defaultMode:'ml'},
   {id:'storedMilk',label:'Kho sữa',icon:'🧊',modes:[{id:'ml',label:'Theo ml',unit:'ml'}],defaultMode:'ml'},
   {id:'urgentMilk',label:'Sữa sắp hết hạn',icon:'🟡',modes:[{id:'count',label:'Theo túi',unit:'túi'}],defaultMode:'count'},
+  {id:'weaning',label:'Ăn dặm',icon:'🥣',modes:[{id:'count',label:'Theo bữa',unit:'bữa'}],defaultMode:'count'},
   {id:'medicine',label:'Uống thuốc',icon:'💊',modes:[{id:'count',label:'Theo lần',unit:'lần'}],defaultMode:'count'},
   {id:'temperature',label:'Thân nhiệt',icon:'🌡️',modes:[{id:'count',label:'Theo lần đo',unit:'lần'}],defaultMode:'count'},
   {id:'schedule',label:'Lịch hôm nay/mai',icon:'📅',modes:[{id:'count',label:'Theo mục',unit:'mục'}],defaultMode:'count'}
@@ -2327,6 +2394,7 @@ var CARE_METRIC_DEFS=[
   {id:'poop',label:'Đi phân',icon:'💩'},
   {id:'pump',label:'Hút sữa',icon:'🥛'},
   {id:'storedMilk',label:'Kho sữa',icon:'🧊'},
+  {id:'weaning',label:'Ăn dặm',icon:'🥣'},
   {id:'medicine',label:'Uống thuốc',icon:'💊'},
   {id:'temperature',label:'Thân nhiệt',icon:'🌡️'},
   {id:'spitup',label:'Trớ sữa',icon:'🤮'},
@@ -2632,7 +2700,16 @@ function careFormCard(){return byId('careFormCard')}
 /* V16 component: closeCareFormModal → src/ui/components */
 function openCareAddFromDetail(type,date){var inputType=normalizeCareInputType(type==='milk'?'pump':type);window.__careFormReturnContext={type:type,date:date||today()};closeCareDetailModal();openCareFormModal(inputType);setValSafe('cDate',date||today());setValSafe('cEndDate',date||today())}
 function handleCareTypeBlock(type){if(window.__careFormModalOpen)selectCareType(type);else openCareFormModal(type)}
-function fillCareEditForm(i){var x=load().careEvents[i];if(!x)return;var originalType=x.type||'feed',inputType=normalizeCareInputType(originalType);setValSafe('careEditIndex',i);setValSafe('careLinkedBagId',x.linkedBagId||'');window.__careFormIsCopy=false;window.__careSelectedType=inputType;window.__milkFeedSourcesKeep=(inputType==='feed'&&(x.source||'direct')==='stored');if(window.__milkFeedSourcesKeep){window.__milkFeedSources=bagSourcesFromEvent(x).map(function(s){return Object.assign({},s)})}selectCareType(inputType);setValSafe('cDate',x.startDate||x.date);setValSafe('cEndDate',x.endDate||x.date||x.startDate);setValSafe('cTimeFrom',x.timeFrom);setValSafe('cTimeTo',x.timeTo);setValSafe('cNote',x.note);setValSafe('cAmount',x.amount||'');syncCareDurationPreview();if(inputType==='feed'){setValSafe('cFeedSource',x.source||'direct');renderCareDynamicFields('feed',load());setValSafe('cFeedSource',x.source||'direct');if((x.source||'direct')==='stored'){var takenTotal=milkFeedSourcesState().reduce(function(t,s){return t+Number(s.usedMl||0)},0);setValSafe('cAmount',takenTotal||(x.extra&&x.extra.takenMl)||x.amount||'');setValSafe('cFeedWasteMl',x.wasteMl||0);renderMilkSourceList();}else{setValSafe('cAmount',x.amount||'')}toggleFeedSourceFields();}if(inputType==='pump'){var __dbp=load(),__bagp=(typeof findPumpBagForEvent==='function')?findPumpBagForEvent(__dbp,x,window.__pumpEditBagOverrideId||''):null;var __pc=pumpContainerInfo(__dbp,x);if(__bagp){setValSafe('careLinkedBagId',__bagp.id||'');}setValSafe('cContainerId',(__pc&&__pc.containerId)||((x.extra&&x.extra.containerId)||''));if(typeof mcRenderPumpChips==='function')mcRenderPumpChips();setValSafe('cPumpSide',(x.extra&&x.extra.side)||'Cả hai');setValSafe('cStorage',(__bagp&&__bagp.storage)||x.storage||'');setValSafe('cStatus',x.status||'Đang bảo quản');setValSafe('cExpireDate',(__bagp&&(__bagp.expireDateTime||__bagp.expireDate))||(x.extra&&x.extra.expireDate)||'');setValSafe('cAmount',(__bagp&&__bagp.amount)||x.amount||'');if(typeof syncPumpUI==='function')syncPumpUI();window.__pumpEditBagOverrideId=''}if(inputType==='diaper'){setValSafe('cAmount',x.amount||1);selectDiaperType((x.extra&&x.extra.diaperType)||legacyPeePoopToDiaperType(originalType)||'wet');diaperSetAmount(x.amount||1)}if(originalType==='medicine'){setValSafe('cMedicineName',(x.extra&&x.extra.name)||'');setValSafe('cMedicineDose',x.amount||'');setValSafe('cMedicineUnit',x.unit||'')}if(originalType==='temperature'){setValSafe('cTemperature',x.amount||'');setValSafe('cTemperatureSite',(x.extra&&x.extra.site)||'Nách')}if(originalType==='spitup'){setValSafe('cSpitupLevel',(x.extra&&x.extra.level)||'Ít');setValSafe('cSpitupAfter',(x.extra&&x.extra.afterFeedMin)||'');setValSafe('cSpitupType',(x.extra&&x.extra.kind)||'Trớ')}syncCareFormTitle();syncCareDateTimeRowsForType(inputType);syncCareNoteCollapse(inputType);byId('careEditBadge').classList.remove('hidden');window.__milkFeedSourcesKeep=false;if(typeof abState==='function'){abReset();abState().manual=true;abSyncChrome()}}
+function fillCareEditForm(i){var x=load().careEvents[i];if(!x)return;var originalType=x.type||'feed',inputType=normalizeCareInputType(originalType);setValSafe('careEditIndex',i);setValSafe('careLinkedBagId',x.linkedBagId||'');window.__careFormIsCopy=false;window.__careSelectedType=inputType;window.__milkFeedSourcesKeep=(inputType==='feed'&&(x.source||'direct')==='stored');if(window.__milkFeedSourcesKeep){window.__milkFeedSources=bagSourcesFromEvent(x).map(function(s){return Object.assign({},s)})}selectCareType(inputType);setValSafe('cDate',x.startDate||x.date);setValSafe('cEndDate',x.endDate||x.date||x.startDate);setValSafe('cTimeFrom',x.timeFrom);setValSafe('cTimeTo',x.timeTo);setValSafe('cNote',x.note);setValSafe('cAmount',x.amount||'');syncCareDurationPreview();if(inputType==='feed'){setValSafe('cFeedSource',x.source||'direct');renderCareDynamicFields('feed',load());setValSafe('cFeedSource',x.source||'direct');if((x.source||'direct')==='stored'){var takenTotal=milkFeedSourcesState().reduce(function(t,s){return t+Number(s.usedMl||0)},0);setValSafe('cAmount',takenTotal||(x.extra&&x.extra.takenMl)||x.amount||'');setValSafe('cFeedWasteMl',x.wasteMl||0);renderMilkSourceList();}else{setValSafe('cAmount',x.amount||'')}toggleFeedSourceFields();}if(inputType==='pump'){var __dbp=load(),__bagp=(typeof findPumpBagForEvent==='function')?findPumpBagForEvent(__dbp,x,window.__pumpEditBagOverrideId||''):null;var __pc=pumpContainerInfo(__dbp,x);if(__bagp){setValSafe('careLinkedBagId',__bagp.id||'');}setValSafe('cContainerId',(__pc&&__pc.containerId)||((x.extra&&x.extra.containerId)||''));if(typeof mcRenderPumpChips==='function')mcRenderPumpChips();setValSafe('cPumpSide',(x.extra&&x.extra.side)||'Cả hai');setValSafe('cStorage',(__bagp&&__bagp.storage)||x.storage||'');setValSafe('cStatus',x.status||'Đang bảo quản');setValSafe('cExpireDate',(__bagp&&(__bagp.expireDateTime||__bagp.expireDate))||(x.extra&&x.extra.expireDate)||'');setValSafe('cAmount',(__bagp&&__bagp.amount)||x.amount||'');if(typeof syncPumpUI==='function')syncPumpUI();window.__pumpEditBagOverrideId=''}if(inputType==='diaper'){setValSafe('cAmount',x.amount||1);selectDiaperType((x.extra&&x.extra.diaperType)||legacyPeePoopToDiaperType(originalType)||'wet');diaperSetAmount(x.amount||1)}if(originalType==='weaning'){
+  var w=x.extra||{};
+  setValSafe('cWeanDish',w.dish||'');setValSafe('cWeanMeal',w.meal||'Sáng');
+  setValSafe('cWeanMethod',w.method||'Truyền thống');
+  setValSafe('cWeanIngredients',Array.isArray(w.ingredients)?w.ingredients.join(', '):(w.ingredients||''));
+  setValSafe('cWeanPrepared',w.prepared!=null?w.prepared:(x.amount||0));
+  setValSafe('cWeanConsumed',x.amount!=null?x.amount:0);setValSafe('cWeanUnit',x.unit||'g');
+  setValSafe('cWeanReaction',w.reaction||'Bình thường');setValSafe('cWeanSymptoms',w.symptoms||'');
+  updateWeaningPreview();
+}if(originalType==='medicine'){setValSafe('cMedicineName',(x.extra&&x.extra.name)||'');setValSafe('cMedicineDose',x.amount||'');setValSafe('cMedicineUnit',x.unit||'')}if(originalType==='temperature'){setValSafe('cTemperature',x.amount||'');setValSafe('cTemperatureSite',(x.extra&&x.extra.site)||'Nách')}if(originalType==='spitup'){setValSafe('cSpitupLevel',(x.extra&&x.extra.level)||'Ít');setValSafe('cSpitupAfter',(x.extra&&x.extra.afterFeedMin)||'');setValSafe('cSpitupType',(x.extra&&x.extra.kind)||'Trớ')}syncCareFormTitle();syncCareDateTimeRowsForType(inputType);syncCareNoteCollapse(inputType);byId('careEditBadge').classList.remove('hidden');window.__milkFeedSourcesKeep=false;if(typeof abState==='function'){abReset();abState().manual=true;abSyncChrome()}}
 function editMilkBagFromInventory(idx){var db=load(),bag=(db.milkInventory||[])[Number(idx)];if(!bag){showToast('Không tìm thấy túi sữa','error');return}var eventIdx=(db.careEvents||[]).findIndex(function(x){return x&&x.type==='pump'&&x.id&&String(x.id)===String(bag.pumpEventId||'')});if(eventIdx<0)eventIdx=(db.careEvents||[]).findIndex(function(x){return x&&x.type==='pump'&&String(x.linkedBagId||'')===String(bag.id||'')});window.__pumpEditBagOverrideId=bag.id||'';closeCareDetailModal();if(eventIdx>=0)openCareFormModal('pump',eventIdx);else showToast('Không tìm thấy lần hút sữa liên kết','warn')}
 function openSmartAlertCareForm(type){closeSmartAlertCenter();openCareFormModal(normalizeCareInputType(type||'feed'))}
 function smartAlertTemperatureValue(item){
@@ -4245,7 +4322,7 @@ function loadPushConfig(){
 function savePushConfig(cfg){
   localStorage.setItem(PUSH_CFG_KEY,JSON.stringify(cfg||loadPushConfig()));
 }
-// V17.22.64: keep a bounded, redacted diagnostic journal on this device.
+// V17.22.65: keep a bounded, redacted diagnostic journal on this device.
 // Do not store subscriptions, tokens, endpoint, VAPID keys, or raw HTTP response bodies.
 var PUSH_DIAG_KEY='meYeuBePushDiagnostics_v1764';
 function pushSafeLogText(message){
@@ -4279,7 +4356,7 @@ function pushLog(message,type){
 async function copyPushDiagnostics(){
   var entries=pushDiagnosticEntries();
   if(!entries.length){pushLog('Chưa có nhật ký để sao chép.','info');return}
-  var txt='MeYeuBe Push Diagnostics V17.22.64\n'+entries.map(function(e){return '['+e.time+'] ['+e.level+'] '+e.message}).join('\n');
+  var txt='MeYeuBe Push Diagnostics V17.22.65\n'+entries.map(function(e){return '['+e.time+'] ['+e.level+'] '+e.message}).join('\n');
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(txt);
     else{
@@ -11066,7 +11143,16 @@ function fillCareEditForm(i){
   }
   if(inputType==='pump'){var __dbp=load(),__bagp=(typeof findPumpBagForEvent==='function')?findPumpBagForEvent(__dbp,x,window.__pumpEditBagOverrideId||''):null;var __pc=pumpContainerInfo(__dbp,x);if(__bagp){setValSafe('careLinkedBagId',__bagp.id||'');}setValSafe('cContainerId',(__pc&&__pc.containerId)||((x.extra&&x.extra.containerId)||''));if(typeof mcRenderPumpChips==='function')mcRenderPumpChips();setValSafe('cPumpSide',(x.extra&&x.extra.side)||'Cả hai');setValSafe('cStorage',(__bagp&&__bagp.storage)||x.storage||'');setValSafe('cStatus',x.status||'Đang bảo quản');setValSafe('cExpireDate',(__bagp&&(__bagp.expireDateTime||__bagp.expireDate))||(x.extra&&x.extra.expireDate)||'');setValSafe('cAmount',(__bagp&&__bagp.amount)||x.amount||'');if(typeof syncPumpUI==='function')syncPumpUI();window.__pumpEditBagOverrideId=''}
   if(inputType==='diaper'){setValSafe('cAmount',x.amount||1);selectDiaperType((x.extra&&x.extra.diaperType)||legacyPeePoopToDiaperType(originalType)||'wet');diaperSetAmount(x.amount||1)}
-  if(originalType==='medicine'){setValSafe('cMedicineName',(x.extra&&x.extra.name)||'');setValSafe('cMedicineDose',x.amount||'');setValSafe('cMedicineUnit',x.unit||'')}
+  if(originalType==='weaning'){
+  var w=x.extra||{};
+  setValSafe('cWeanDish',w.dish||'');setValSafe('cWeanMeal',w.meal||'Sáng');
+  setValSafe('cWeanMethod',w.method||'Truyền thống');
+  setValSafe('cWeanIngredients',Array.isArray(w.ingredients)?w.ingredients.join(', '):(w.ingredients||''));
+  setValSafe('cWeanPrepared',w.prepared!=null?w.prepared:(x.amount||0));
+  setValSafe('cWeanConsumed',x.amount!=null?x.amount:0);setValSafe('cWeanUnit',x.unit||'g');
+  setValSafe('cWeanReaction',w.reaction||'Bình thường');setValSafe('cWeanSymptoms',w.symptoms||'');
+  updateWeaningPreview();
+}if(originalType==='medicine'){setValSafe('cMedicineName',(x.extra&&x.extra.name)||'');setValSafe('cMedicineDose',x.amount||'');setValSafe('cMedicineUnit',x.unit||'')}
   if(originalType==='temperature'){setValSafe('cTemperature',x.amount||'');setValSafe('cTemperatureSite',(x.extra&&x.extra.site)||'Nách')}
   if(originalType==='spitup'){setValSafe('cSpitupLevel',(x.extra&&x.extra.level)||'Ít');setValSafe('cSpitupAfter',(x.extra&&x.extra.afterFeedMin)||'');setValSafe('cSpitupType',(x.extra&&x.extra.kind)||'Trớ')}
   syncCareFormTitle();syncCareDateTimeRowsForType(inputType);syncCareNoteCollapse(inputType);byId('careEditBadge').classList.remove('hidden');window.__milkFeedSourcesKeep=false;if(!isStoredFeed&&typeof abState==='function'){abReset();abState().manual=true;abSyncChrome()}

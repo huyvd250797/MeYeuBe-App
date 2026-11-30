@@ -1,3 +1,11 @@
+## V17.22.65 — Weaning Journal & Dashboard Statistics (2026-11-30)
+- Thêm loại chăm sóc 🥣 Ăn dặm trong form, Timeline, thống kê và cấu hình Dashboard; hỗ trợ chọn làm card nổi bật duy nhất.
+- Lưu bữa, món, nguyên liệu, phương pháp, lượng chuẩn bị/đã ăn, lượng còn thừa, phản ứng, biểu hiện, ghi chú qua care_events/extra JSONB và API ghi nhận hiện có.
+- Tổng hợp số bữa theo ngày, thống kê riêng lượng ăn g và ml; biểu đồ số bữa ngày/tuần/tháng; mục tiêu số bữa là tùy chọn, không tự đặt mục tiêu cho trẻ.
+- Kiểm tra lượng đã ăn không vượt lượng chuẩn bị; hỗ trợ sửa/xóa và tính lại thống kê; giữ chế độ 3 card/hàng và toàn bộ ảnh chủ đề.
+- Không thay đổi schema Supabase; không cần migration mới. Kiểm tra production build và hồi quy chuyên biệt.
+- Sửa gói phát hành: loại dữ liệu sao lưu cũ, tránh trùng tên changelog theo chữ hoa/thường, lưu trữ các preflight SQL cũ dưới docs.
+
 ## V17.22.64 — Push Delivery Diagnostics & Recovery (2026-11-24)
 - Chuẩn hóa lỗi Web Push phía Edge Function: VAPID, subscription hết hạn, rate-limit, timeout và mạng.
 - Trả về số lượng gửi thành công, lỗi, hết hạn, bỏ qua trong cùng phút; không tuyên bố đã hiển thị trên iPhone.
