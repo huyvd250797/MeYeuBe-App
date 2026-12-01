@@ -1,3 +1,6 @@
+## V17.22.75 — Smart Packing Recognition & Quantity Controls (2026-12-01)
+- Smart item recognition, priority padding, quantity steppers. No SQL migration.
+
 ## V17.22.74 — Packing Export & Navigation Stability (2026-12-01)
 
 - Quản lý: đóng khi chạm ngoài hoặc chạm lại.

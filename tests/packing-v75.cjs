@@ -1,0 +1,16 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),{randomUUID}=require('node:crypto');
+let store={packingLists:[{id:'list1',name:'Ăn dặm',date:'2026-12-01',memberId:'baby',archived:false,items:[{id:'it1',name:'Ghế ăn dặm',qty:1,prepared:0,unit:'món',group:'Ăn uống',icon:'🪑',priority:'high',link:'shop.example/ghe',price:800000,actual:750000,note:'Mẫu thử',needBuy:true,skipped:false}]}]},rev=0,target='familyA';
+const fields=new Map();
+function makeNode(id){return {id,value:'',innerHTML:'',textContent:'',classList:{contains:()=>false},addEventListener(){},querySelectorAll(){return []},querySelector(){return null},hasAttribute(){return false},scrollIntoView(){},options:[{text:'Bé'}],selectedIndex:0};}
+function el(id){if(!fields.has(id))fields.set(id,makeNode(id));return fields.get(id)}
+const window={addEventListener(){},showPage(){}};
+const ctx={window,document:{getElementById:el,addEventListener(){}},crypto:{randomUUID},esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),confirm:()=>true,load:()=>({hb:{members:[{id:'baby',name:'Bé'}]}}),today:()=> '2026-12-01',loadCloudConfig:()=>({anonKey:'key',target}),mybDataClient:{target:c=>c.target},mybSettingsRepository:{pending:()=>false,get:async()=>({settings:structuredClone(store),expected:{other:rev}}),save:async(next,base,expected)=>{assert.equal(expected.other,rev);store=structuredClone(next);rev++;return {settings:structuredClone(store),expected:{other:rev}}}},console,Set};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync('src/features/planning/packing.js','utf8'),ctx);const api=window.mybPacking;
+(async()=>{
+ const cases=[['Cốc tập uống','Ăn uống','🥤'],['NOI NAU CHAO','Ăn uống','🍲'],['Nồi nấu cháo inox','Ăn uống','🍲'],['Áo sơ sinh','Quần áo','👕'],['Sữa tắm','Vệ sinh','🧴'],['Sổ tiêm chủng','Giấy tờ','📒'],['Ghế sofa','Khác','🛋️'],['Xe đẩy','Di chuyển','🚼'],['Bàn chải đánh răng','Vệ sinh','🪥'],['Bát ăn dặm','Ăn uống','🥣'],['Khăn sữa','Vệ sinh','🧻'],['Đồ chơi xếp hình','Đồ chơi','🧩'],['Sách tranh','Học tập','📖'],['Đèn ngủ','Giấc ngủ','💡']];
+ for(const [name,group,icon] of cases){const r=api.recognizeItem(name);assert.equal(r.group,group,name);assert.equal(r.icon,icon,name);assert.equal(r.suggestions.length,0,name)}console.log('PASS specific Vietnamese names, accents, phrase precedence');
+ for(const name of ['ghế ăn dặm','ghe an dam','bình','yếm ăn dặm']){const r=api.recognizeItem(name);assert.equal(r.icon,null,name);assert.equal(r.suggestions.length,2,name);assert.equal(new Set(r.suggestions).size,2,name)}console.log('PASS ambiguous matches capped at two distinct icons');
+ for(const name of ['','zzzz','container','baoabc']){const r=api.recognizeItem(name);assert.equal(r.group,null);assert.equal(r.icon,null);assert.equal(r.suggestions.length,0)}console.log('PASS unknown names do not produce arbitrary suggestions');
+ for(const [q,p,id,d,wq,wp] of [[1,0,'pkQty',-1,1,0],[999,0,'pkQty',1,999,0],[2,2,'pkQty',-1,1,1],[1,1,'pkPrepared',1,1,1],[2,0,'pkPrepared',-1,2,0],[3,1,'pkPrepared',1,3,2]]){const r=api.stepQuantity(q,p,id,d);assert.equal(r.qty,wq);assert.equal(r.prepared,wp)}console.log('PASS safe integer quantity bounds');
+ console.log('RESULT 4 PASS / 0 FAIL');
+})().catch(e=>{console.error(e);process.exitCode=1});

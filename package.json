@@ -1,7 +1,7 @@
 {
   "name": "me-yeu-be",
-  "version": "17.22.74",
-  "description": "MeYeuBe — Packing Export & Navigation Stability",
+  "version": "17.22.75",
+  "description": "MeYeuBe — Smart Packing Recognition & Quantity Controls",
   "main": "app.js",
   "directories": {
     "doc": "docs"

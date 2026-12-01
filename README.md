@@ -1,3 +1,7 @@
+# MeYeuBe V17.22.75 — Smart Packing Recognition & Quantity Controls
+
+Nhận diện tên món đồ bằng quy tắc tiếng Việt offline, tự chọn icon/nhóm hoặc gợi ý tối đa hai icon gần đúng. Bổ sung nút tăng giảm số lượng, giữ nguyên định dạng tiền và xuất Excel/CSV. Không cần SQL migration mới. Xem `RELEASE_NOTES_V17.22.75.md`.
+
 # MeYeuBe V17.22.74 — Packing Export & Navigation Stability
 
 Sửa đóng/mở menu Quản lý, xuất danh sách XLSX/CSV và phục hồi vị trí thanh điều hướng sau modal. Không cần SQL migration mới. Xem `RELEASE_NOTES_V17.22.74.md`.

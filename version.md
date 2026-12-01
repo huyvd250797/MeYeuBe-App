@@ -1,1 +1,1 @@
-# MeYeuBe V17.22.74 — Packing Export & Navigation Stability
+# MeYeuBe V17.22.75 — Smart Packing Recognition & Quantity Controls
