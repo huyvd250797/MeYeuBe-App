@@ -1,3 +1,7 @@
+## V17.22.69 — Weaning Form Visual Parity (2026-12-01)
+
+- Tách khung tự tính, thêm gợi ý lượng bỏ, đồng bộ đơn vị và kiểm tra giới hạn; không thay đổi schema.
+
 # MeYeuBe V17.22.68 — Weaning Waste Controls & Care Validation Fix
 
 - Căn chỉnh nút Bé bỏ như form Bé bú: nhỏ gọn, ít nổi bật hơn lượng ăn chính.

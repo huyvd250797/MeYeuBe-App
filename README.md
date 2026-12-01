@@ -1,3 +1,7 @@
+# MeYeuBe V17.22.69 — Weaning Form Visual Parity
+
+Giao diện Ăn dặm đồng bộ với Bé bú theo mẫu đã duyệt. Xem `RELEASE_NOTES_V17.22.69.md`. Không có migration mới. Nếu chưa chạy migration V17.22.68, dùng SQL tại `supabase/migrations/20261130_1768_weaning_care_write.sql` hoặc TXT kèm theo.
+
 # V17.22.68 — Weaning Waste Controls & Care Validation Fix
 
 **BẮT BUỘC:** Chạy `supabase/migrations/20261130_1768_weaning_care_write.sql` trên Supabase SQL Editor để cho phép ghi nhận loại `weaning`. File `MeYeuBe-V17.22.68-Weaning-Care-Write-Migration.txt` (gửi kèm ZIP) chứa cùng SQL để copy/paste. Không tự chạy migration lúc mở ứng dụng.

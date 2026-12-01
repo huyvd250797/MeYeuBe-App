@@ -1,0 +1,38 @@
+/* V17.22.69 — approved weaning mockup, scoped to the portalled care card. */
+:root body #careFormCard .weanForm .weanCalcPanel {
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  margin:0!important;padding:12px!important;border-radius:19px!important;
+  border:1px solid var(--line)!important;
+  background:color-mix(in srgb,var(--brand) 12%,var(--soft))!important;
+}
+:root body #careFormCard .weanForm .weanCalcPanel .abHead{margin:0 0 12px!important;justify-content:space-between!important}
+:root body #careFormCard .weanForm .weanCalcPanel .abHead b{font-size:12px!important;letter-spacing:.025em!important;color:var(--brand)!important}
+:root body #careFormCard .weanForm .weanCalcPanel .abBadge{font-size:10px!important}
+:root body #careFormCard .weanForm .weanCalcPanel label{font-weight:500!important;margin:9px 0 6px!important}
+:root body #careFormCard .weanForm .weanCalcPanel .weanWasteRow>input,
+:root body #careFormCard .weanForm #weanActualDisplay,
+:root body #careFormCard .weanForm .weanDishSection input{
+  background:var(--soft)!important;border:1px solid var(--line)!important;color:var(--text)!important;
+}
+:root body #careFormCard .weanForm .weanCalcPanel .weanWasteRow>input{font-weight:500!important;font-size:16px!important}
+:root body #careFormCard .weanForm .weanCalcPanel .weanWasteRow>button{color:var(--brand)!important;font-weight:800!important}
+:root body #careFormCard .weanForm .weanWastePresets{display:flex!important;gap:6px!important;flex-wrap:wrap!important;margin:6px 0 11px!important}
+:root body #careFormCard .weanForm .weanWastePresets>button{
+  flex:0 0 auto!important;width:auto!important;min-width:40px!important;min-height:40px!important;height:40px!important;
+  padding:0 9px!important;border:1px solid var(--line)!important;border-radius:13px!important;
+  color:var(--brand)!important;background:transparent!important;font-weight:800!important;font-size:12px!important;box-shadow:none!important;
+}
+:root body #careFormCard .weanForm .weanWastePresets>button[aria-pressed=true]{background:color-mix(in srgb,var(--brand) 14%,transparent)!important;border-color:var(--brand)!important}
+:root body #careFormCard .weanForm button:disabled{opacity:.45!important;cursor:default!important}
+:root body #careFormCard .weanForm #weanActualDisplay{display:block!important;width:100%!important;min-height:46px!important;padding:10px 12px!important;font-size:16px!important;font-weight:500!important;cursor:default!important}
+:root body #careFormCard .weanForm .weanCalcHelp{font-size:12.5px!important;line-height:1.5!important;color:var(--muted)!important;margin:12px 0 0!important}
+:root body #careFormCard .weanForm .weanAmountPreview[hidden]{display:none!important}
+:root body #careFormCard .weanForm .weanPresets{margin:0!important;padding:2px 0 0!important;gap:6px!important}
+:root body #careFormCard .weanForm .weanPresets>button{min-width:48px!important;padding:0 8px!important;background:transparent!important}
+:root body #careFormCard .weanForm .weanPresets>button.active{background:color-mix(in srgb,var(--brand) 14%,transparent)!important}
+:root body #careFormCard .weanForm .weanPresets>button .weanPresetUnit{margin-left:3px!important}
+:root body #careFormCard .weanForm #cWeanConsumed{display:none!important}
+@media(max-width:390px){
+  :root body #careFormCard .weanForm .weanCalcPanel{padding:11px!important}
+  :root body #careFormCard .weanForm .weanPresets>button{min-width:44px!important;padding:0 6px!important}
+}

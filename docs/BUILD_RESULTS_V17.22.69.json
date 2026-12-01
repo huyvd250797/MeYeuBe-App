@@ -1,0 +1,37 @@
+{
+  "version": "17.22.69",
+  "node": "v22.16.0",
+  "sourceScriptRequests": 71,
+  "productionScriptRequests": 2,
+  "lazyExecutionFiles": [
+    "src/features/backup/service.js",
+    "src/features/backup/ui.js"
+  ],
+  "head": {
+    "name": "assets/head.76fc69b41f45.js",
+    "raw": 19211,
+    "bytes": 15135,
+    "gzip": 5280
+  },
+  "critical": {
+    "name": "assets/app.479af23fc4c7.js",
+    "raw": 1568107,
+    "bytes": 1374514,
+    "gzip": 380183
+  },
+  "css": {
+    "name": "assets/app.f69c2d39f833.css",
+    "raw": 620215,
+    "bytes": 620215,
+    "gzip": 113739
+  },
+  "backup": {
+    "name": "assets/backup.43c7f57526a7.js",
+    "raw": 21448,
+    "bytes": 21318,
+    "gzip": 7782
+  },
+  "initialJsBefore": 1604918,
+  "initialJsAfter": 1389649,
+  "notes": "Local bytes only; no production latency guarantee. SW precaches lazy chunk for offline readiness. Node24 embedded Acorn AST parity enforced; functions are not renamed."
+}
