@@ -1,1 +1,1 @@
-# MeYeuBe V17.22.72 — Packing Fullscreen & Gesture UX
+# MeYeuBe V17.22.73 — Packing Premium UI & Live Currency

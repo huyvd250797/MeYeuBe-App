@@ -1,3 +1,7 @@
+# MeYeuBe V17.22.73 — Packing Premium UI & Live Currency
+
+Nâng cấp module Chuẩn bị đồ theo thiết kế đã duyệt: tiến độ dạng vòng, bộ lọc nhóm, danh sách gọn, chi tiết phân nhóm, form và bộ chọn icon fullscreen, định dạng tiền khi nhập. Không cần SQL migration mới. Xem `RELEASE_NOTES_V17.22.73.md`.
+
 # MeYeuBe V17.22.72 — Packing Fullscreen & Gesture UX
 
 Chi tiết chỉ đọc, modal toàn màn hình, sửa lỗi cuộn, tái sử dụng swipe Bé bú, thư viện icon và thêm từ danh mục. Không cần SQL migration mới. Xem `RELEASE_NOTES_V17.22.72.md` và `docs/PACKING_QA_V17.22.72.txt`.

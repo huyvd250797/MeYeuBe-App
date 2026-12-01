@@ -1,3 +1,7 @@
+## V17.22.73 — Packing Premium UI & Live Currency (2026-12-01)
+
+- Compact planner, group filters, read-only detail, priority segments, full-screen icon picker and live VND formatting.
+
 ## V17.22.72 — Packing Fullscreen & Gesture UX (2026-12-01)
 - Read-only item details, full-screen item editor and independent icon scrolling.
 - Shared care-record swipe, add from catalog, optional catalog snapshot.

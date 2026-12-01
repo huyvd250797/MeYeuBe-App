@@ -162,3 +162,113 @@
 :root body #packingLists .careRecordActions .careRecordEdit{background:#2563eb!important}
 :root body #packingLists .careRecordActions .careRecordDelete{background:#ef4444!important}
 @media(max-width:360px){:root body #packingLists .pkIconGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* V17.22.73 — compact premium planner, using the existing theme tokens. */
+:root body #packingLists{--pk-accent:var(--brand,#e88da8);--pk-surface:var(--card,var(--ds-surface,#131b28));--pk-line:var(--border,var(--line,#8290a344));--pk-soft:var(--surface2,#8290a313);padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+:root body #packingLists .pkHeader{align-items:center;gap:10px;margin:4px 0 8px}
+:root body #packingLists .pkHeader>div:first-child{min-width:0;flex:1}
+:root body #packingLists .pkTitleRow{display:flex;align-items:center;gap:10px;min-width:0}
+:root body #packingLists .pkTitleRow>div{min-width:0}
+:root body #packingLists .pkTitleRow h2{font-size:clamp(16px,4.3vw,21px);letter-spacing:-.025em;margin:0;line-height:1.25}
+:root body #packingLists .pkTitleIcon{font-size:28px;line-height:1;background:var(--pk-soft);border-radius:13px;padding:9px}
+:root body #packingLists .pkListName{font-size:12px;margin-top:3px;overflow-wrap:anywhere}
+:root body #packingLists button.pkBack{min-height:30px!important;padding:4px 0!important;color:var(--muted)!important;background:transparent!important;border:0!important;font-weight:600;margin-bottom:5px!important}
+:root body #packingLists .pkMenu summary{font-size:12px;font-weight:700;color:var(--pk-accent);border:1px solid var(--pk-line);background:var(--pk-soft);padding:9px 10px;border-radius:10px;white-space:nowrap}
+:root body #packingLists .pkStatus{font-size:11px;margin:4px 0 7px}
+:root body #packingLists .pkMeta{font-size:11px;gap:6px;margin:5px 0 10px}
+:root body #packingLists .pkSummary73{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:10px;align-items:center;padding:13px 12px;background:var(--pk-surface);border-color:var(--pk-line);border-radius:16px}
+:root body #packingLists .pkProgressHero{display:flex;align-items:center;gap:8px;min-width:0}
+:root body #packingLists .pkProgressHero strong{font-size:clamp(12px,3.8vw,17px);display:block;line-height:1.2;margin-top:4px;white-space:nowrap}
+:root body #packingLists .pkProgressHero small{font-size:11px;line-height:1.2}
+:root body #packingLists .pkRing{width:clamp(50px,14vw,76px);aspect-ratio:1;position:relative;flex:none;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--pk-accent) var(--pk-progress),var(--pk-soft) 0)}
+:root body #packingLists .pkRing:before{content:'';position:absolute;inset:7px;background:var(--pk-surface);border-radius:50%}
+:root body #packingLists .pkRing b{position:relative;font-size:15px;font-variant-numeric:tabular-nums}
+:root body #packingLists .pkCostRows{display:grid;min-width:0;padding-left:10px;border-left:1px solid var(--pk-line)}
+:root body #packingLists .pkCostRows>div{display:flex;justify-content:space-between;align-items:baseline;gap:5px;padding:5px 0;border-bottom:1px solid var(--pk-line);font-size:11px}
+:root body #packingLists .pkCostRows>div:last-child{border-bottom:0}
+:root body #packingLists .pkCostRows span{color:var(--muted)}
+:root body #packingLists .pkCostRows b{font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere;font-size:12px;line-height:1.25}
+:root body #packingLists .pkCostRows>div:nth-child(2) b{color:var(--pk-accent)}
+:root body #packingLists .pkBudgetLine{grid-column:1/-1;border-top:1px solid var(--pk-line);padding-top:8px}
+:root body #packingLists .pkGroupChips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;margin:12px 0 6px;padding:1px 0 4px}
+:root body #packingLists .pkGroupChips::-webkit-scrollbar{display:none}
+:root body #packingLists .pkGroupChips button{flex:0 0 auto;white-space:nowrap!important;min-height:34px!important;padding:6px 12px!important;border:1px solid var(--pk-line)!important;background:var(--pk-surface)!important;color:var(--text)!important;font-size:12px!important;border-radius:999px!important;font-weight:650}
+:root body #packingLists .pkGroupChips button[aria-pressed=true]{background:var(--pk-accent)!important;color:var(--ds-on-brand,#291724)!important;border-color:var(--pk-accent)!important}
+:root body #packingLists .pkFilter73{margin:6px 0;font-size:12px;color:var(--muted)}
+:root body #packingLists .pkFilter73 select{font-size:16px!important;min-height:34px!important;padding:3px 10px!important;border-radius:10px!important}
+:root body #packingLists .pkAddTop{margin:8px 0 12px}
+:root body #packingLists .pkAddTop button{min-height:44px!important;border-radius:12px!important;font-weight:800;background:var(--pk-accent)!important;color:var(--ds-on-brand,#28151d)!important}
+:root body #packingLists .pkGroup73{margin:10px 0;border-color:var(--pk-line);border-radius:14px;background:var(--pk-surface)}
+:root body #packingLists .pkGroup73 h3{padding:0;background:var(--pk-soft);border-bottom:1px solid var(--pk-line)}
+:root body #packingLists .pkGroupToggle{width:100%!important;display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent!important;border:0!important;color:var(--text)!important;text-align:left!important;padding:10px 12px!important;font-weight:800}
+:root body #packingLists .pkSwipeWrap .pkRow73.careDetailItem{grid-template-columns:minmax(0,1fr) minmax(70px,auto);gap:4px;padding:7px 8px!important;min-height:76px!important;box-shadow:none!important;background:var(--pk-surface)!important}
+:root body #packingLists .pkRow73 .pkItemInfo{gap:3px}
+:root body #packingLists .pkRow73 .pkDragHandle{padding:12px 3px;flex:none;font-size:16px;opacity:.8}
+:root body #packingLists .pkRow73 button.pkItemOpen{gap:8px;padding:3px 0!important;align-items:center;min-width:0!important;box-shadow:none!important}
+:root body #packingLists .pkRow73 .pkItemIcon{font-size:26px;display:grid;place-items:center;width:38px;height:42px;background:var(--pk-soft);border-radius:11px;flex:none}
+:root body #packingLists .pkRow73 .pkItemText{gap:3px;min-width:0}
+:root body #packingLists .pkRow73 .pkItemText b{font-size:14px!important;line-height:1.25;margin:0!important;overflow-wrap:anywhere}
+:root body #packingLists .pkRow73 .pkItemText small{font-size:11px;line-height:1.35;margin:0!important}
+:root body #packingLists .pkRow73 .pkItemMinor{margin:0;line-height:1.2}
+:root body #packingLists .pkPriority{font-size:11px;line-height:1.3;white-space:nowrap;width:fit-content;padding:2px 7px;font-weight:750}
+:root body #packingLists .pkPriority.high{color:#f16b78;background:#ef444416;border-color:#ef44443a}
+:root body #packingLists .pkPriority.medium{color:#b58a06;background:#d9ac1416;border-color:#d9ac1440}
+:root body #packingLists .pkPriority.low{color:#2a9b63;background:#16a34a16;border-color:#16a34a40}
+:root body[data-theme=dark] #packingLists .pkPriority.medium{color:#e8c44a}
+:root body #packingLists .pkItemSide{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:5px;min-width:0;max-width:114px;padding-right:2px}
+:root body #packingLists .pkItemCost{font-size:12px;font-weight:800;line-height:1.25;max-width:100%;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+:root body #packingLists .pkItemControls{display:flex;align-items:center;gap:7px}
+:root body #packingLists .pkItemControls .pkReady{min-height:28px;min-width:26px}
+:root body #packingLists .pkItemControls .pkLinkBtn{min-width:28px;min-height:28px;margin:0;border-radius:8px;font-size:17px;color:var(--pk-accent)}
+:root body #packingLists .pkHero73{border:1px solid var(--pk-line);border-radius:16px;padding:14px;background:var(--pk-soft);align-items:center;gap:12px}
+:root body #packingLists .pkHero73 .pkItemIcon{display:grid;place-items:center;width:72px;height:72px;background:var(--pk-surface);border:1px solid var(--pk-line);border-radius:15px;flex:none;font-size:40px}
+:root body #packingLists .pkHero73>div{min-width:0}
+:root body #packingLists .pkHero73 strong{overflow-wrap:anywhere;font-size:19px}
+:root body #packingLists .pkDetailBadges{align-items:center;gap:5px;margin:4px 0 0}
+:root body #packingLists .pkStatusPill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;background:var(--pk-soft);color:var(--muted);border:1px solid var(--pk-line);font-weight:700}
+:root body #packingLists .pkStatusPill.done{background:#16a34a20;color:#36a76b;border-color:#16a34a40}
+:root body #packingLists .pkStatusPill.buy{background:#e9a32120;color:#c78d16;border-color:#e9a32140}
+:root body #packingLists .pkDetailHead73{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto;gap:8px}
+:root body #packingLists .pkDetailHead73 strong{font-size:16px!important}
+:root body #packingLists .pkEditHead{color:var(--pk-accent)!important;background:var(--pk-soft)!important;border:1px solid var(--pk-line)!important}
+:root body #packingLists .pkReadCard{padding:0;background:var(--pk-surface);overflow:hidden;border-radius:14px;margin:10px 0}
+:root body #packingLists .pkReadCard h3{padding:10px 12px!important;font-size:14px;background:var(--pk-soft)!important;border-bottom:1px solid var(--pk-line)}
+:root body #packingLists .pkDetailLine{margin:0 12px;padding:9px 0;font-size:13px;gap:10px}
+:root body #packingLists .pkDetailLine span{display:flex;gap:7px;align-items:baseline;line-height:1.3}
+:root body #packingLists .pkDetailLine i{font-style:normal;flex:none;width:14px;text-align:center;color:var(--pk-accent)}
+:root body #packingLists .pkAccentLine strong{color:var(--pk-accent)}
+:root body #packingLists .pkDetailLink{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:12px;color:var(--pk-accent);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+:root body #packingLists :is(.pkDetailNote,.pkReadEmpty){padding:12px;font-size:13px}
+:root body #packingLists .pkModalCard{position:relative}
+:root body #packingLists .pkModalBody{padding:12px 14px!important}
+:root body #packingLists .pkModalBody label{font-size:13px;font-weight:650;margin:7px 0 10px;color:var(--muted)}
+:root body #packingLists .pkModalBody :is(input,select):not([type=checkbox]):not([type=hidden]){min-height:44px!important;font-size:16px!important;border:1px solid var(--pk-line)!important;border-radius:10px!important;background:var(--pk-soft)!important;color:var(--text)!important;box-sizing:border-box}
+:root body #packingLists .pkModalBody #pkPriority[hidden]{display:none!important}
+:root body #packingLists .pkFormPair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+:root body #packingLists .pkFormCosts{border:1px solid var(--pk-line);background:var(--pk-soft);border-radius:12px;padding:3px 10px;margin:10px 0}
+:root body #packingLists .pkMoneyField{display:flex;position:relative;align-items:center;width:100%}
+:root body #packingLists .pkMoneyField input{padding-right:38px!important;font-variant-numeric:tabular-nums}
+:root body #packingLists .pkMoneyField>span{position:absolute;right:12px;color:var(--muted);pointer-events:none;font-weight:600}
+:root body #packingLists .pkPriorityChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+:root body #packingLists .pkPriorityChoices button{width:100%!important;min-height:40px!important;border:1px solid var(--pk-line)!important;background:var(--pk-soft)!important;border-radius:10px!important;font-size:12px!important;font-weight:800;white-space:nowrap!important;padding:6px 3px!important}
+:root body #packingLists .pkPriorityChoices button[aria-pressed=true]{border-color:currentColor!important;box-shadow:inset 0 0 0 1px currentColor!important}
+:root body #packingLists .pkIconPreview{gap:10px;min-height:44px!important;border-radius:10px!important}
+:root body #packingLists .pkChevron{margin-left:auto;font-size:19px;color:var(--muted)}
+:root body #packingLists .pkCatalogPick{padding:8px 10px;margin-bottom:12px}
+:root body #packingLists .pkCatalogPick button{background:transparent!important;color:var(--pk-accent)!important;border:1px solid var(--pk-line)!important;font-size:12px!important;min-height:34px!important}
+:root body #packingLists .pkSaveCatalog{justify-content:space-between;padding:10px!important}
+:root body #packingLists .pkSaveCatalog span{min-width:0}
+:root body #packingLists .pkSaveCatalog b{color:var(--text)}
+:root body #packingLists .pkSaveCatalog input{appearance:none!important;-webkit-appearance:none!important;position:relative;width:42px!important;height:24px!important;min-width:42px!important;min-height:24px!important;border-radius:99px!important;border:1px solid var(--pk-line)!important;background:var(--pk-soft)!important;cursor:pointer}
+:root body #packingLists .pkSaveCatalog input:before{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .15s ease}
+:root body #packingLists .pkSaveCatalog input:checked{background:var(--pk-accent)!important}
+:root body #packingLists .pkSaveCatalog input:checked:before{transform:translateX(18px);background:white}
+:root body #packingLists .pkIconScreen{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;background:var(--pk-surface);overflow:hidden}
+:root body #packingLists .pkIconScreen .pkIconPicker{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;border:0;margin:0;padding:12px 14px max(14px,env(safe-area-inset-bottom,0px));background:var(--pk-surface)}
+:root body #packingLists .pkIconScreen #pkIconQuery{flex:none;font-size:16px!important;min-height:44px!important;border:1px solid var(--pk-line);border-radius:12px;background:var(--pk-soft);color:var(--text);padding:10px}
+:root body #packingLists .pkIconScreen .pkIconChips{flex:none;margin:10px 0}
+:root body #packingLists .pkIconScreen .pkIconGrid{flex:1 1 0;max-height:none!important;min-height:0;grid-auto-rows:minmax(70px,auto);padding:2px 0 10px;gap:8px}
+:root body #packingLists .pkIconScreen .pkIconChoice{border-radius:12px!important;align-content:center;min-height:72px!important}
+:root body #packingLists .pkIconScreen .pkIconChoice span{font-size:27px}
+:root body #packingLists .pkIconScreen .pkIconChoice small{font-size:11px;text-align:center}
+:root body #packingLists .pkIconScreen #pkIconEmpty{color:var(--muted);text-align:center;font-size:13px;margin:10px}
+@media(max-width:360px){:root body #packingLists .pkSummary73{grid-template-columns:1fr}:root body #packingLists .pkCostRows{border-left:0;padding-left:0;border-top:1px solid var(--pk-line)}:root body #packingLists .pkRow73 .pkItemIcon{width:30px;font-size:23px}:root body #packingLists .pkItemSide{max-width:90px}:root body #packingLists .pkPriorityChoices button{font-size:11px!important}}
