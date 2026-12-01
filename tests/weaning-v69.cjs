@@ -51,5 +51,5 @@ world.window.mybCareService.validate(row);
 world.window.mybCareService.validate({...row,extra:{...row.extra,discarded:undefined}}); // old data
 assert.throws(()=>world.window.mybCareService.validate({...row,extra:{...row.extra,discarded:95}}));
 const css=fs.readFileSync('src/styles/weaning-v69.css','utf8');assert(css.includes('#careFormCard .weanForm .weanCalcPanel'));assert(css.includes('weanAmountPreview[hidden]'));
-assert(fs.readFileSync('index.html','utf8').includes('weaning-v69.css?v=17.22.69'));assert(fs.readFileSync('sw.js','utf8').includes('weaning-v69.css'));
+assert(fs.readFileSync('index.html','utf8').includes('weaning-v69.css?v='+JSON.parse(fs.readFileSync('build.json','utf8')).build));assert(fs.readFileSync('sw.js','utf8').includes('weaning-v69.css'));
 console.log('PASS V17.22.69: independent calculation panel, no milk picker, disabled waste presets, clamp, unit display, validation, timer, data and cache.');

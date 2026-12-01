@@ -1,7 +1,7 @@
 {
   "name": "me-yeu-be",
-  "version": "17.22.69",
-  "description": "MeYeuBe — Weaning Form Visual Parity",
+  "version": "17.22.70",
+  "description": "MeYeuBe — Baby Essentials Planner",
   "main": "app.js",
   "directories": {
     "doc": "docs"

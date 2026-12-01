@@ -1,3 +1,7 @@
+# MeYeuBe V17.22.70 — Baby Essentials Planner
+
+Nâng cấp module Chuẩn bị đồ hiện tại: danh sách đa mục đích, danh mục đồ dùng, mẫu cá nhân, số lượng và chi phí. Không có migration mới. Xem `RELEASE_NOTES_V17.22.70.md` và `docs/TEST_RESULTS_V17.22.70.json` để biết phạm vi, triển khai và giới hạn kiểm thử.
+
 # MeYeuBe V17.22.69 — Weaning Form Visual Parity
 
 Giao diện Ăn dặm đồng bộ với Bé bú theo mẫu đã duyệt. Xem `RELEASE_NOTES_V17.22.69.md`. Không có migration mới. Nếu chưa chạy migration V17.22.68, dùng SQL tại `supabase/migrations/20261130_1768_weaning_care_write.sql` hoặc TXT kèm theo.

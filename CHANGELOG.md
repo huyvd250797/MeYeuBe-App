@@ -1,3 +1,10 @@
+## V17.22.70 — Baby Essentials Planner (2026-12-01)
+
+- Mở rộng module Chuẩn bị đồ, không thêm menu mới.
+- 4 khu vực, 8 loại danh sách, 13 mẫu, danh mục đồ dùng và mẫu cá nhân.
+- Quản lý số lượng, chi phí, tiến độ, danh sách cần mua; giữ dữ liệu cũ và OCC.
+- Không migration mới; build PASS, full regression chưa đạt (xem báo cáo).
+
 ## V17.22.69 — Weaning Form Visual Parity (2026-12-01)
 
 - Tách khung tự tính, thêm gợi ý lượng bỏ, đồng bộ đơn vị và kiểm tra giới hạn; không thay đổi schema.
