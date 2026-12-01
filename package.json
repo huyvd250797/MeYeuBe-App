@@ -1,7 +1,7 @@
 {
   "name": "me-yeu-be",
-  "version": "17.22.71",
-  "description": "MeYeuBe — Packing Detail UX & Swipe Actions",
+  "version": "17.22.72",
+  "description": "MeYeuBe — Packing Fullscreen & Gesture UX",
   "main": "app.js",
   "directories": {
     "doc": "docs"

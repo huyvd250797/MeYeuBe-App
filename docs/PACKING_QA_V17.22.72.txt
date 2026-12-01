@@ -1,0 +1,69 @@
+
+> me-yeu-be@17.22.72 build
+> node build_web.cjs
+
+{
+  "version": "17.22.72",
+  "node": "v22.16.0",
+  "sourceScriptRequests": 71,
+  "productionScriptRequests": 2,
+  "lazyExecutionFiles": [
+    "src/features/backup/service.js",
+    "src/features/backup/ui.js"
+  ],
+  "head": {
+    "name": "assets/head.485afc7a79b4.js",
+    "raw": 19211,
+    "bytes": 15135,
+    "gzip": 5279
+  },
+  "critical": {
+    "name": "assets/app.ba100f9babff.js",
+    "raw": 1606066,
+    "bytes": 1412417,
+    "gzip": 392330
+  },
+  "css": {
+    "name": "assets/app.74492cf9e9eb.css",
+    "raw": 635096,
+    "bytes": 635096,
+    "gzip": 116148
+  },
+  "backup": {
+    "name": "assets/backup.43c7f57526a7.js",
+    "raw": 21448,
+    "bytes": 21318,
+    "gzip": 7782
+  },
+  "initialJsBefore": 1642877,
+  "initialJsAfter": 1427552,
+  "notes": "Local bytes only; no production latency guarantee. SW precaches lazy chunk for offline readiness. Node24 embedded Acorn AST parity enforced; functions are not renamed."
+}
+
+Release structure and JavaScript syntax PASS — 17.22.72
+PASS legacy checkboxes normalized without writing or replacing IDs
+PASS partial quantity and checkbox stay synchronized
+PASS multipurpose list + template + optional money + shopping status
+PASS skipped items excluded from progress and estimated cost; actual spending retained
+PASS catalog snapshots can be reused without shared item IDs
+PASS save personal template and independent copy
+PASS rejects invalid counts and negative costs
+PASS conflict preserves form; archived list is read-only
+PASS failed family switch clears prior family data
+RESULT 9 PASS / 0 FAIL (mock repository; not live SQL or browser)
+PASS priority, link and item modal fields persist
+PASS render includes detail sheet/swipe/modal hooks
+RESULT 2 PASS / 0 FAIL
+PASS read-only detail and shared swipe markup
+PASS edit footer only Cancel/Save
+PASS expanded searchable icon library
+PASS catalog prefill and atomic save to catalog
+RESULT 4 PASS / 0 FAIL (mock repository and markup)
+PASS V17.22.69: independent calculation panel, no milk picker, disabled waste presets, clamp, unit display, validation, timer, data and cache.
+PASS Offline versioned module uses canonical cached JS
+PASS Offline versioned stylesheet uses canonical cached CSS
+PASS Missing module does not receive index HTML
+PASS Offline navigation retains app-shell fallback
+RESULT 4 PASS / 0 FAIL
+
+Browser QA: blocked by environment (local navigation ERR_BLOCKED_BY_ADMINISTRATOR; offline inlined initialization timed out). Full regression not executed.

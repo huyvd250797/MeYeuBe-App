@@ -1,6 +1,6 @@
-# MeYeuBe V17.22.71 — Packing Detail UX & Swipe Actions
+# MeYeuBe V17.22.72 — Packing Fullscreen & Gesture UX
 
-Nâng cấp module Chuẩn bị đồ hiện tại: danh sách đa mục đích, danh mục đồ dùng, mẫu cá nhân, số lượng và chi phí. Không có migration mới. Xem `RELEASE_NOTES_V17.22.71.md` và `docs/TEST_RESULTS_V17.22.71.json` để biết phạm vi, triển khai và giới hạn kiểm thử.
+Chi tiết chỉ đọc, modal toàn màn hình, sửa lỗi cuộn, tái sử dụng swipe Bé bú, thư viện icon và thêm từ danh mục. Không cần SQL migration mới. Xem `RELEASE_NOTES_V17.22.72.md` và `docs/PACKING_QA_V17.22.72.txt`.
 
 # MeYeuBe V17.22.69 — Weaning Form Visual Parity
 

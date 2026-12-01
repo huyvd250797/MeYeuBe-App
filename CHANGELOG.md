@@ -1,3 +1,7 @@
+## V17.22.72 — Packing Fullscreen & Gesture UX (2026-12-01)
+- Read-only item details, full-screen item editor and independent icon scrolling.
+- Shared care-record swipe, add from catalog, optional catalog snapshot.
+
 ## V17.22.70 — Baby Essentials Planner (2026-12-01)
 
 - Mở rộng module Chuẩn bị đồ, không thêm menu mới.

@@ -126,3 +126,39 @@
   #packingLists .pkSwipeWrap.pkSwipeOpen .pkItemRow{transform:translateX(-142px)}
   #packingLists .pkIconGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+/* V17.22.72: same viewport geometry and record-swipe contract as care forms. */
+:root body #packingLists .pkOverlay{position:fixed!important;inset:auto 0 auto 0!important;top:var(--myb-view-top,0px)!important;height:var(--myb-visible-height,100dvh)!important;box-sizing:border-box!important;display:flex!important;align-items:stretch!important;justify-content:center!important;padding:env(safe-area-inset-top,0px) 0 0!important;overflow:hidden!important;touch-action:auto!important;z-index:1200}
+:root body #packingLists :is(.pkModalCard,.pkSheetCard){width:100%!important;max-width:820px!important;flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;display:flex!important;flex-direction:column!important;border:1px solid var(--border,var(--line,#8884));border-radius:18px 18px 0 0!important;overflow:hidden!important;touch-action:auto!important}
+:root body #packingLists :is(.pkModalBody,.pkSheetBody){flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;touch-action:pan-y!important;-webkit-overflow-scrolling:touch;padding:14px!important}
+:root body #packingLists :is(.pkModalHeader,.pkSheetHeader){flex:0 0 auto;align-items:center;padding:12px!important;border-bottom:1px solid var(--border,var(--line,#8884));min-height:54px;background:var(--card)}
+:root body #packingLists .pkModalHeader{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;text-align:center}
+:root body #packingLists .pkModalHeader .pkGhost,:root body #packingLists .pkSheetHeader .pkGhost{width:44px!important;min-height:44px!important;font-size:24px!important;color:var(--brand,#e68da8)!important}
+:root body #packingLists :is(.pkModalFooter,.pkSheetFooter){flex:0 0 auto;display:flex;gap:10px;padding:12px 16px max(16px,env(safe-area-inset-bottom,0px))!important;flex-wrap:nowrap;border-top:1px solid var(--border,var(--line,#8884));background:var(--card)}
+:root body #packingLists :is(.pkModalFooter,.pkSheetFooter) button{flex:1 1 0!important;min-height:48px!important;font-weight:800;margin:0!important}
+:root body #packingLists .pkModalFooter .pkGhost{background:var(--surface2,#8882)!important;color:var(--text)!important}
+:root body #packingLists .pkIconPreview{width:100%!important;min-height:48px!important}
+:root body #packingLists .pkIconGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-height:min(300px,38dvh)!important;min-height:0;overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-content:start}
+:root body #packingLists .pkIconChoice[hidden]{display:none!important}
+:root body #packingLists .pkIconChoice{min-height:68px!important;min-width:0!important;overflow-wrap:anywhere}
+:root body #packingLists .pkSaveCatalog{display:flex!important;align-items:center;gap:10px;padding:12px;border:1px solid var(--border,#8884);border-radius:12px;background:var(--surface2,#8881);margin-top:16px!important}
+:root body #packingLists .pkSaveCatalog input{width:22px!important;min-height:22px!important;flex:none}
+:root body #packingLists .pkCatalogPick{padding:10px;border:1px solid var(--border,#8884);border-radius:12px;background:var(--surface2,#8881)}
+:root body #packingLists .pkCatalogPick button{width:100%!important}
+:root body #packingLists .pkAddTop{margin:12px 0}
+:root body #packingLists .pkReadCard{border:1px solid var(--border,var(--line,#8884));border-radius:14px;padding:12px;margin-bottom:12px;background:var(--surface2,#8881)}
+:root body #packingLists .pkReadCard h3{background:none;padding:0 0 8px;font-size:15px}
+:root body #packingLists .pkDetailLine{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--border,var(--line,#8883));align-items:start}
+:root body #packingLists .pkDetailLine:last-child{border:0}
+:root body #packingLists .pkDetailLine span{color:var(--muted)}
+:root body #packingLists .pkDetailLine strong{text-align:right;overflow-wrap:anywhere}
+:root body #packingLists .pkDetailLink,:root body #packingLists .pkDetailNote{overflow-wrap:anywhere;white-space:pre-wrap}
+:root body #packingLists .pkDetailHero strong{font-size:20px;display:block;margin-bottom:6px}
+:root body #packingLists #pkModalStatus:not(:empty){padding:10px;margin-bottom:10px;background:var(--surface2,#8882);border-radius:10px;color:var(--text)}
+:root body #packingLists .pkSwipeWrap.careRecordSwipe{margin:0;border-radius:0;isolation:isolate;touch-action:pan-y!important}
+:root body #packingLists .pkSwipeWrap .pkItemRow.careDetailItem{display:grid;grid-template-columns:minmax(0,1fr) 72px;position:relative;z-index:2;margin:0!important;border:0!important;border-radius:0!important;transform:translate3d(0,0,0);transition:transform .18s ease!important;background:var(--card,var(--ds-surface,#101b2d));will-change:transform}
+:root body #packingLists .pkSwipeWrap.open .pkItemRow.careDetailItem{transform:translate3d(-148px,0,0)!important}
+:root body #packingLists .careRecordActions{width:148px;gap:0;transition:transform .18s ease,opacity .14s ease}
+:root body #packingLists .careRecordActions button{width:74px!important;height:100%!important;min-height:100%!important;border:0!important;border-radius:0!important;color:#fff!important;padding:0!important;font-weight:900}
+:root body #packingLists .careRecordActions .careRecordEdit{background:#2563eb!important}
+:root body #packingLists .careRecordActions .careRecordDelete{background:#ef4444!important}
+@media(max-width:360px){:root body #packingLists .pkIconGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
