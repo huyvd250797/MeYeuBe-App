@@ -1,6 +1,6 @@
-# MeYeuBe V17.22.70 — Baby Essentials Planner
+# MeYeuBe V17.22.71 — Packing Detail UX & Swipe Actions
 
-Nâng cấp module Chuẩn bị đồ hiện tại: danh sách đa mục đích, danh mục đồ dùng, mẫu cá nhân, số lượng và chi phí. Không có migration mới. Xem `RELEASE_NOTES_V17.22.70.md` và `docs/TEST_RESULTS_V17.22.70.json` để biết phạm vi, triển khai và giới hạn kiểm thử.
+Nâng cấp module Chuẩn bị đồ hiện tại: danh sách đa mục đích, danh mục đồ dùng, mẫu cá nhân, số lượng và chi phí. Không có migration mới. Xem `RELEASE_NOTES_V17.22.71.md` và `docs/TEST_RESULTS_V17.22.71.json` để biết phạm vi, triển khai và giới hạn kiểm thử.
 
 # MeYeuBe V17.22.69 — Weaning Form Visual Parity
 

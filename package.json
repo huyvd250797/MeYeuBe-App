@@ -1,7 +1,7 @@
 {
   "name": "me-yeu-be",
-  "version": "17.22.70",
-  "description": "MeYeuBe — Baby Essentials Planner",
+  "version": "17.22.71",
+  "description": "MeYeuBe — Packing Detail UX & Swipe Actions",
   "main": "app.js",
   "directories": {
     "doc": "docs"

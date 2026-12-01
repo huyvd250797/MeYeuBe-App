@@ -1,0 +1,17 @@
+{
+  "version": "17.22.71",
+  "build": {
+    "command": "npm run build",
+    "status": "PASS",
+    "node": "v22.16.0"
+  },
+  "checks": [
+    {"command": "python3 release_check.py", "status": "PASS"},
+    {"command": "node tests/packing-v70.cjs", "status": "PASS", "summary": "9 PASS / 0 FAIL"},
+    {"command": "node tests/packing-v71.cjs", "status": "PASS", "summary": "2 PASS / 0 FAIL"}
+  ],
+  "notes": [
+    "Focused verification only for packing module changes.",
+    "No live Supabase or real-device visual QA executed in this environment."
+  ]
+}
