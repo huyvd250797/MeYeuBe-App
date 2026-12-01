@@ -1,0 +1,4 @@
+PASS 72 hours across month/year, recompute on new form, keep existing expiry, save uses same policy
+PASS actual dashboard renderer preview preserves order, visibility, featured card, live care values, no live DOM writes
+PASS packing ghost, displacement FLIP animation, single persistence on drop
+PASS dashboard 3-column drag, preview follows draft, save only on explicit command, reset stays draft

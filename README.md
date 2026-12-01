@@ -1,3 +1,7 @@
+# MeYeuBe V17.22.76 — Dashboard Layout Studio & Smooth Reorder
+
+Hạn mặc định mẻ hút mới ngăn mát 72 giờ; cân đối khoảng cách dashboard, cấu hình bố cục dạng nháp có xem trước, kéo thả với animation thế chỗ. Không cần SQL migration. Xem `RELEASE_NOTES_V17.22.76.md`.
+
 # MeYeuBe V17.22.75 — Smart Packing Recognition & Quantity Controls
 
 Nhận diện tên món đồ bằng quy tắc tiếng Việt offline, tự chọn icon/nhóm hoặc gợi ý tối đa hai icon gần đúng. Bổ sung nút tăng giảm số lượng, giữ nguyên định dạng tiền và xuất Excel/CSV. Không cần SQL migration mới. Xem `RELEASE_NOTES_V17.22.75.md`.

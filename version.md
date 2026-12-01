@@ -1,1 +1,1 @@
-# MeYeuBe V17.22.75 — Smart Packing Recognition & Quantity Controls
+# MeYeuBe V17.22.76 — Dashboard Layout Studio & Smooth Reorder

@@ -3,10 +3,10 @@
 var selectedDay=null;
 w.mybDashboardDay={date:function(){return selectedDay||today()},shift:function(delta){var next=addDaysISO(this.date(),delta);selectedDay=next===today()?null:next;w.renderDashboard(load());var el=byId('dashboardDayLabel');if(el)el.focus()},reset:function(){selectedDay=null;w.renderDashboard(load());var el=byId('dashboardDayLabel');if(el)el.focus()}};
 
-function renderDashboard(db){
+function renderDashboard(db,previewCfg){
   var st=db.settings||{};
   if(typeof st.showOfficialName==='undefined')st.showOfficialName=true;
-  var cfg=getDashboardConfig(db);
+  var cfg=previewCfg||getDashboardConfig(db);
   var pa=(st.birthDate?pregnancyAgeAt(st.lmp,st.birthDate):pregnancyAge(st.lmp));
   var babySorted=(db.baby||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
   var latestB=babySorted[0]||null, prevB=babySorted[1]||null;
@@ -25,9 +25,9 @@ function renderDashboard(db){
   var todayStr=today();
   var ageText=st.birthDate?babyAge(st.birthDate):(pa?('Thai '+pa.w+' tuần '+pa.day+' ngày'):'Chưa thiết lập');
   var weekText=st.birthDate?('('+Math.max(0,Math.floor(daysBetween(st.birthDate,todayStr)/7))+' tuần '+(Math.max(0,daysBetween(st.birthDate,todayStr))%7)+' ngày)'):(pa?('Dự sinh '+esc(st.dueDate||'')):'');
-  if(byId('appSubtitle'))byId('appSubtitle').textContent=name+' · '+ageText;
+  if(!previewCfg&&byId('appSubtitle'))byId('appSubtitle').textContent=name+' · '+ageText;
   var nextAppt=upcomingAppointment(db);
-  var care=careSummaryForDate(db,todayStr);if(!db._dashboardExtrasPending)syncNotificationHistory(evaluateSmartAlerts(db));
+  var care=careSummaryForDate(db,todayStr);if(!previewCfg&&!db._dashboardExtrasPending)syncNotificationHistory(evaluateSmartAlerts(db));
   var scheduleToday=(db.appointments||[]).filter(function(x){return x&&x.date===todayStr}).length;
   var milkBags=(db.milkInventory||[]).filter(function(b){return milkIsAvailable(b)});
   var urgent=milkBags.filter(function(b){return milkExpireAt(b)-Date.now()<48*3600000}).length;
@@ -82,7 +82,7 @@ function renderDashboard(db){
       var done=gs&&gs.done?' done':'';
       var sub=gs?gs.label:(key==='weaning'?'Đã ăn '+weaningAmountText(weaningDaySummary(db,todayStr).consumed):label);
       var quick=key==='pee'||key==='poop'?' data-quick-diaper="'+(key==='pee'?'wet':'dirty')+'" data-quick-date="'+todayStr+'" title="Nhấn giữ để ghi nhanh 1 '+(key==='pee'?'tã ướt':'tã bẩn')+'"':'';
-      return '<div class="bcMetric '+cls+done+(key==='weaning'&&!gs?' weaningNoGoal':'')+'"'+style+quick+' onclick="'+(go||'openCareStatsFromDashboard()')+'"><span class="bcDone">✓</span><div class="ico">'+icon+'</div><div class="val">'+val+(small?'<small>'+small+'</small>':'')+'</div><div class="lab">'+esc(label)+'</div>'+((gs||key==='weaning')?'<span class="bcGoal">'+esc(sub)+'</span>':'')+'</div>';
+      return '<div data-preview-metric="'+esc(key)+'" class="bcMetric '+cls+done+(key==='weaning'&&!gs?' weaningNoGoal':'')+'"'+style+quick+' onclick="'+(go||'openCareStatsFromDashboard()')+'"><span class="bcDone">✓</span><div class="ico">'+icon+'</div><div class="val">'+val+(small?'<small>'+small+'</small>':'')+'</div><div class="lab">'+esc(label)+'</div>'+((gs||key==='weaning')?'<span class="bcGoal">'+esc(sub)+'</span>':'')+'</div>';
     }
     var renderers={
       feed:function(){return metric('feed','feed','🍼',care.feedMl,'ml',care.feedCount+' cữ bú','openCareStatsFromDashboard(\'feed\')')},
@@ -192,6 +192,7 @@ function renderDashboard(db){
   };
 
   var cls='babyDashCommand bcFont'+(cfg.fontScale==='large'?'Large':cfg.fontScale==='normal'?'Normal':'Compact');
+  if(previewCfg)return '<div class="'+cls+'">'+blocks.todayCare()+'</div>';
   var html='<div class="'+cls+'">';
   cfg.modules.forEach(function(m){if((m.visible!==false||DASHBOARD_REQUIRED.indexOf(m.id)>=0)&&blocks[m.id])html+=blocks[m.id]()});
   html+='</div>';
@@ -202,6 +203,7 @@ function renderDashboard(db){
   syncVNClock();
   renderBottomNav(db);
 }
+w.mybDashboardCarePreview=function(db,cfg){return renderDashboard(db,cfg)};
 mybUI.define('dashboard',{render:renderDashboard});
 w.renderDashboard=function(){return mybUI.render.apply(null,['dashboard'].concat(Array.prototype.slice.call(arguments)))};
 })(window);

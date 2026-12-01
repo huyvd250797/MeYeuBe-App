@@ -14,3 +14,40 @@
 #healthBook2 .healthEventActions button { min-height: 44px; font-size: .875rem; width: auto; }
 
 :root body #home { min-height: 0!important; height: auto!important; padding-bottom: 0!important; }
+/* V17.22.76: balanced dashboard rhythm, draft layout editor and drag feedback. */
+:root body #dashboard .babyDashCommand > .bcCard{padding:14px 15px!important}
+:root body #dashboard .babyDashCommand .bcCardHead{margin-top:0!important;margin-bottom:10px!important;min-height:30px!important;gap:9px!important}
+:root body #dashboard .babyDashCommand .bcTitle{gap:9px!important}
+:root body #dashboard .babyDashCommand .bcAction{padding:7px 10px!important;min-height:34px!important;margin:0!important}
+:root body #dashboard .babyDashCommand .msDashPreview,:root body #dashboard .babyDashCommand .msDashEmpty{margin-top:0!important;margin-bottom:0!important}
+:root body #dashboard .babyDashCommand{gap:11px!important}
+#dashboardConfig .dashConfigPage{padding:12px!important;gap:12px!important;background:transparent;box-shadow:none;border:0}
+#dashboardConfig .cfgGroup{border-radius:16px;box-shadow:none;background:var(--card);border:1px solid var(--line)}
+#dashboardConfig .cfgGroup>summary{padding:13px 12px!important;font-size:15px!important;line-height:1.35;gap:8px}
+#dashboardConfig .configPanelBody{padding:0 10px 12px!important}
+#dashboardConfig .configHelp{font-size:12px;line-height:1.5;color:var(--muted);margin:4px 0 12px}
+#dashboardConfig .cfg76MetricGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.cfg76MetricTile{min-width:0;border:1px solid var(--line);border-radius:13px;padding:6px;background:var(--card);display:grid;gap:4px;align-content:start}
+.cfg76TileHead{display:flex;align-items:center;justify-content:space-between;gap:2px;min-height:30px}
+:root body #dashboardConfig .cfg76Handle{width:32px!important;min-width:32px!important;height:34px!important;min-height:34px!important;padding:0!important;margin:0!important;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--card)!important;color:var(--muted)!important;font-size:21px!important;touch-action:none;cursor:grab;user-select:none;-webkit-touch-callout:none}
+.cfg76MetricStatus{font-size:10px;color:var(--muted);text-align:right;overflow-wrap:anywhere}
+.cfg76TilePreview{min-width:0;pointer-events:none;text-align:center;background:var(--surface2,rgba(130,130,130,.08));border-radius:9px;padding:6px 2px;min-height:64px}
+.cfg76TilePreview .ico{font-size:21px}.cfg76TilePreview .val{font-weight:800;font-size:15px;overflow-wrap:anywhere}.cfg76TilePreview .val small{font-size:10px}.cfg76TilePreview .lab,.cfg76TilePreview .bcGoal,.cfg76TilePreview .bcDone{display:none}
+.cfg76MetricName{font-size:11px;text-align:center;overflow-wrap:anywhere;line-height:1.25;min-height:27px;display:grid;place-items:center}
+.cfg76ToggleRow{display:flex;justify-content:space-between;align-items:center;gap:3px;flex-wrap:wrap}
+:root body #dashboardConfig .cfg76ToggleRow label,:root body #dashboardConfig .cfg76ModuleSwitch{display:flex;align-items:center;gap:3px;margin:0!important;font-size:11px!important;white-space:nowrap;color:var(--muted)}
+:root body #dashboardConfig .cfg76ToggleRow input,:root body #dashboardConfig .cfg76ModuleSwitch input{width:18px!important;height:18px!important;min-height:18px!important;min-width:18px!important;margin:0!important;padding:0!important;accent-color:var(--brand)}
+.cfg76MetricTile.cfg76Hidden .cfg76TilePreview{opacity:.45}.cfg76MetricTile.cfg76Featured{border-color:var(--brand)}
+.cfg76PreviewLabel{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin:18px 0 8px}
+#cfgCareLivePreview .babyDashCommand{margin:0;padding:0;gap:0}#cfgCareLivePreview .bcCard{padding:10px!important;margin:0!important}#cfgCareLivePreview .bcTodayGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+#dashboardConfig .cfg76ModuleRow{grid-template-columns:34px minmax(0,1fr)!important;gap:9px;padding:10px;border-radius:12px}
+.cfg76ModuleMain{min-width:0}.cfg76ModuleHeading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}.cfg76ModuleHeading b{font-size:13px}.cfg76ModuleRow.locked b:after{content:none!important}.cfg76ModuleMain small{font-size:11px;margin:4px 0 6px}
+#dashboardConfig .cfg76Footer{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:4;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 6px 20px #0002}#cfg76Status{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.cfg76Footer .btns{margin:0!important;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mybSortPlaceholder{opacity:.12!important;outline:1px dashed var(--brand)!important;outline-offset:-2px}
+.mybSortGhost{position:fixed!important;z-index:2147483000!important;pointer-events:none!important;overflow:hidden!important;background:var(--card,#182432)!important;color:var(--text,#fff);border:1px solid var(--brand,#e88da8)!important;border-radius:12px!important;box-shadow:0 12px 32px #0005!important;opacity:.97!important;margin:0!important;transition:none!important;will-change:transform}
+.mybSortGhost .careRecordActions{display:none!important}.mybSortGhost .pkItemRow{display:flex!important;justify-content:space-between;align-items:center;padding:8px!important;background:transparent!important;transform:none!important}.mybSortGhost .pkItemInfo{display:flex;align-items:center;min-width:0;flex:1}.mybSortGhost .pkItemOpen{display:flex!important;align-items:center;gap:8px;background:none!important;color:inherit!important;border:0!important;text-align:left}.mybSortGhost .pkItemText{display:grid;gap:3px}.mybSortGhost .pkItemSide{display:grid;justify-items:end;gap:3px}.mybSortGhost .pkItemControls{display:flex;gap:5px}.mybSortGhost .pkItemIcon{font-size:24px}.mybSortGhost .pkDragHandle{padding:4px}.mybSortGhost .pkPriority{font-size:11px}.mybSortGhost .cfg76Handle{width:32px;padding:0;margin:0}
+.mybSorting{user-select:none;-webkit-user-select:none}.mybSorting .pkDragHandle{cursor:grabbing}
+#dashboardConfig .cfg76TilePreview{pointer-events:auto;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#dashboardConfig .cfg76TilePreview>*{pointer-events:none}
+#dashboardConfig .cfg76ToggleRow{display:grid;grid-template-columns:1fr;gap:4px;justify-items:start;padding:2px 1px}
+#dashboardConfig .cfg76ToggleRow label{min-height:24px}

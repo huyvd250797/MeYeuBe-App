@@ -1,3 +1,8 @@
+## V17.22.76 — Dashboard Layout Studio & Smooth Reorder (2026-12-01)
+- HSD mặc định mẻ hút mới 72 giờ; giữ hạn dữ liệu đã lưu.
+- Dashboard spacing, cấu hình kéo thả dạng nháp, xem trước chỉ số, FLIP reorder cho Chuẩn bị đồ.
+- Không cần SQL migration.
+
 ## V17.22.75 — Smart Packing Recognition & Quantity Controls (2026-12-01)
 - Smart item recognition, priority padding, quantity steppers. No SQL migration.
 

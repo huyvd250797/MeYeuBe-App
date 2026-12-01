@@ -1,4 +1,4 @@
-var APP_VERSION="17.22.75";
+var APP_VERSION="17.22.76";
 var KEY='meYeuBePWA_v4';
 function localDateISO(date){
   var d=date||new Date();
@@ -601,17 +601,17 @@ function localDateTimeValue(d){return d.getFullYear()+'-'+String(d.getMonth()+1)
 /* V17.8 owner: src/features/care/form-controller.js :: careBaseDateTime */
 /* V17.8 owner: src/features/care/model.js :: milkStorageHours */
 function milkExpireDateTimeFor(storage){var base=careBaseDateTime();var s=storage||'';if(!s)return '';if(s==='Ngăn đông')return addMonthsISODateTime(base,6);if(s==='Tủ đông sâu')return addMonthsISODateTime(base,12);var d=new Date(base.getTime()+milkStorageHours(s)*3600000);return localDateTimeValue(d)}
-function pumpFridgeExpire24hFrom(date,time){var ms=dateTimeMs(date||today(),time||'00:00');var base=new Date(ms===null?Date.now():ms);return localDateTimeValue(new Date(base.getTime()+24*3600000))}
+function pumpFridgeExpire72hFrom(date,time){var ms=dateTimeMs(date||today(),time||'00:00');var base=new Date(ms===null?Date.now():ms);return localDateTimeValue(new Date(base.getTime()+72*3600000))}
 function isNewPumpForm(){var e=byId('careEditIndex');return !(e&&String(e.value||'')!=='')}
-function pumpApplyDefaultFridge24(force){
+function pumpApplyDefaultFridge72(force){
   if((window.__careSelectedType||'')!=='pump'||!isNewPumpForm())return;
   var amount=Number((byId('cAmount')&&byId('cAmount').value)||0)||0;
   var cid=(byId('cContainerId')&&byId('cContainerId').value)||'';
   if(!amount||!cid)return;
   setValSafe('cStorage','Ngăn mát');
-  setValSafe('cExpireDate',pumpFridgeExpire24hFrom((byId('cDate')&&byId('cDate').value)||today(),(byId('cTimeFrom')&&byId('cTimeFrom').value)||'00:00'));
+  setValSafe('cExpireDate',pumpFridgeExpire72hFrom((byId('cDate')&&byId('cDate').value)||today(),(byId('cTimeFrom')&&byId('cTimeFrom').value)||'00:00'));
 }
-function fillMilkExpiryFromStorage(force){var exp=byId('cExpireDate');if(!exp)return;if((window.__careSelectedType||'')==='pump'&&isNewPumpForm()){pumpApplyDefaultFridge24(true);if(typeof syncPumpUI==='function')syncPumpUI();return}var storage=(byId('cStorage')&&byId('cStorage').value)||'';if(!storage){exp.value='';if(typeof syncPumpUI==='function')syncPumpUI();return}if(force||!exp.value)exp.value=milkExpireDateTimeFor(storage);if(typeof syncPumpUI==='function')syncPumpUI()}
+function fillMilkExpiryFromStorage(force){var exp=byId('cExpireDate');if(!exp)return;if((window.__careSelectedType||'')==='pump'&&isNewPumpForm()){pumpApplyDefaultFridge72(true);if(typeof syncPumpUI==='function')syncPumpUI();return}var storage=(byId('cStorage')&&byId('cStorage').value)||'';if(!storage){exp.value='';if(typeof syncPumpUI==='function')syncPumpUI();return}if(force||!exp.value)exp.value=milkExpireDateTimeFor(storage);if(typeof syncPumpUI==='function')syncPumpUI()}
 /* V17.8 owner: src/features/care/model.js :: milkExpireAt */
 // V15.9: one eligibility rule for inventory, picker and automatic allocation.
 /* V17.8 owner: src/features/care/model.js :: milkIsAvailable */
@@ -875,7 +875,7 @@ function pumpExpireShortText(){
 }
 function syncPumpUI(){
   var seg=byId('pumpSideSeg');if(!seg)return;
-  pumpApplyDefaultFridge24(false);
+  pumpApplyDefaultFridge72(false);
   var side=(byId('cPumpSide')&&byId('cPumpSide').value)||'Cả hai';
   seg.querySelectorAll('.pumpSegBtn').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-side')===side)});
   var amount=pumpCurrentAmount();
@@ -894,7 +894,7 @@ function syncCareNoteCount(){
   out.textContent=String((note.value||'').length)+'/200';
 }
 
-/* V17.22.75: served − discarded = actually consumed; one unit per meal. */
+/* V17.22.76: served − discarded = actually consumed; one unit per meal. */
 function weanAmountValue(id){var el=byId(id);return el&&el.value!==''?Number(el.value):NaN}
 function weanSetPrepared(amount){var n=Math.max(0,Math.min(9999,Number(amount)||0));setValSafe('cWeanPrepared',String(n));updateWeaningPreview()}
 function weanStepPrepared(delta){var n=weanAmountValue('cWeanPrepared');weanSetPrepared(Math.max(0,(Number.isFinite(n)?n:0)+Number(delta||0)))}
@@ -973,10 +973,10 @@ function renderCareDynamicFields(type,db){
       '</div>'+
       '<div class="pumpBlock"><div class="pumpLabel">Hạn sử dụng dự kiến</div><div class="pumpFieldCard"><span class="ico">📅</span>'+
       '<input id="cExpireDate" type="datetime-local" readonly onchange="syncPumpUI()"><b id="pumpExpireLeft">--</b></div></div>'+
-      '<div class="pumpTip"><span class="ico">💡</span><div><b>Gợi ý bảo quản</b><small>Mẻ hút mới tự lưu Ngăn mát và HSD 24 giờ từ giờ hút. Ví dụ 10:30 05/08 → HSD 10:30 06/08.</small></div></div>'+
+      '<div class="pumpTip"><span class="ico">💡</span><div><b>Gợi ý bảo quản</b><small>Mẻ hút mới tự lưu Ngăn mát và HSD 72 giờ (3 ngày) từ giờ hút. Ví dụ 10:30 05/08 → HSD 10:30 08/08.</small></div></div>'+
       '<div class="pumpSummary" id="pumpSummary"></div>'+
       '</div>';
-    pumpApplyDefaultFridge24(true);
+    pumpApplyDefaultFridge72(true);
     syncPumpUI();
     mcRenderPumpChips();
 
@@ -1011,9 +1011,9 @@ function renderCareDynamicFields(type,db){
   else if(type==='medicine') box.innerHTML='<div class="row3"><div><label>Tên thuốc / vitamin *</label><input id="cMedicineName" placeholder="Ví dụ: Vitamin D3"></div><div><label>Liều lượng *</label><input id="cMedicineDose" type="number" min="0" step="0.1" placeholder="Ví dụ: 1"></div><div><label>Đơn vị</label><input id="cMedicineUnit" placeholder="giọt / ml / viên"></div></div>';
   else if(type==='temperature') box.innerHTML='<div class="row"><div><label>Nhiệt độ (°C) *</label><input id="cTemperature" type="number" min="30" max="45" step="0.1" placeholder="Ví dụ: 37.2"></div><div><label>Vị trí đo</label><select id="cTemperatureSite"><option value="Nách">Nách</option><option value="Trán">Trán</option><option value="Tai">Tai</option><option value="Miệng">Miệng</option><option value="Hậu môn">Hậu môn</option></select></div></div>';
   else if(type==='spitup') box.innerHTML='<div class="row3"><div><label>Mức độ *</label><select id="cSpitupLevel"><option value="Ít">Ít</option><option value="Vừa">Vừa</option><option value="Nhiều">Nhiều</option></select></div><div><label>Sau bú (phút)</label><input id="cSpitupAfter" type="number" min="0" step="1" placeholder="Ví dụ: 15"></div><div><label>Dạng</label><select id="cSpitupType"><option value="Trớ">Trớ</option><option value="Nôn">Nôn</option></select></div></div>';
-  ['cTimeFrom','cTimeTo','cDate','cEndDate'].forEach(function(id){var el=byId(id);if(el&&!el.__careSync){el.addEventListener('change',function(){syncCareDurationPreview();if((window.__careSelectedType||'')==='pump'){pumpApplyDefaultFridge24(true);syncPumpUI();}});el.__careSync=true}});syncCareDurationPreview();
+  ['cTimeFrom','cTimeTo','cDate','cEndDate'].forEach(function(id){var el=byId(id);if(el&&!el.__careSync){el.addEventListener('change',function(){syncCareDurationPreview();if((window.__careSelectedType||'')==='pump'){pumpApplyDefaultFridge72(true);syncPumpUI();}});el.__careSync=true}});syncCareDurationPreview();
 }
-/* V17.22.75 · Local timer for an unfinished weaning session. Does not write an
+/* V17.22.76 · Local timer for an unfinished weaning session. Does not write an
    incomplete care event to Cloud; saving remains an explicit action. */
 var WEAN_TIMER_KEY='meYeuBeWeaningTimer_v1';
 function weaningTimerTarget(){try{return mybDataClient.target(loadCloudConfig())}catch(e){return ''}}
@@ -1061,7 +1061,7 @@ function resetCareForm(){setValSafe('careEditIndex','');setValSafe('careLinkedBa
 function minutesBetweenTimes(f,t){if(!f||!t)return 0;var a=f.split(':').map(Number),b=t.split(':').map(Number);var m1=a[0]*60+a[1],m2=b[0]*60+b[1];if(m2<m1)m2+=1440;return Math.max(0,m2-m1)}
 function fmtMinutes(min){min=Math.round(min||0);var h=Math.floor(min/60),m=min%60;return h? h+'h'+String(m).padStart(2,'0') : m+' phút'}
 function newCareId(prefix){return (prefix||'CE')+'_'+Date.now()+'_'+Math.random().toString(16).slice(2,7)}
-/* V17.22.75 — Unified bottle capacity warning for the pump form and server rejection. */
+/* V17.22.76 — Unified bottle capacity warning for the pump form and server rejection. */
 function mybPumpCapacityMessage(container, amount){
   if(!container||container.kind!=='binh')return '';
   var stored=(container.capacity!==undefined&&container.capacity!==null)?container.capacity:container.capacityMl;
@@ -1095,7 +1095,7 @@ function getCareEventFromForm(db){
       item.extra.takenMl=total;item.wasteMl=wasteMl;item.amount=Math.max(0,total-wasteMl);
     }else if(item.source!=='direct'&&item.amount<=0){showToast('Vui lòng nhập số ml bé bú','warn');return null}
   }
-  if(type==='pump'){item.unit='ml';item.source='pump';item.extra.containerId=(byId('cContainerId')&&byId('cContainerId').value)||'';if(!item.extra.containerId){showToast('Vui lòng chọn bình hoặc túi đựng sữa','warn');return null}var __pumpC=mcFind(db,item.extra.containerId),__linked=(byId('careLinkedBagId')&&byId('careLinkedBagId').value)||'';var __pumpCapacityWarning=mybPumpCapacityMessage(__pumpC,item.amount);if(__pumpCapacityWarning){showToast(__pumpCapacityWarning,'warn');return null}if(__pumpC&&__pumpC.kind==='binh'&&mcIsBusyForPump(db,item.extra.containerId,__linked)){showToast('Bình "'+__pumpC.name+'" đang còn sữa. Vui lòng chọn bình rỗng hoặc túi trữ sữa.','warn');return null}item.extra.side=(byId('cPumpSide')&&byId('cPumpSide').value)||'';var __isNewPump=isNewPumpForm();item.storage=__isNewPump?'Ngăn mát':((byId('cStorage')&&byId('cStorage').value)||'');if(!item.storage){showToast('Vui lòng chọn vị trí bảo quản','warn');return null}item.status='Đang bảo quản';if(byId('cStatus'))byId('cStatus').value='Đang bảo quản';item.extra.expireDate=__isNewPump?pumpFridgeExpire24hFrom(item.startDate||item.date,item.timeFrom):((byId('cExpireDate')&&byId('cExpireDate').value)||milkExpireDateTimeFor(item.storage));if(item.amount<=0){showToast('Vui lòng nhập số ml hút sữa','warn');return null}}
+  if(type==='pump'){item.unit='ml';item.source='pump';item.extra.containerId=(byId('cContainerId')&&byId('cContainerId').value)||'';if(!item.extra.containerId){showToast('Vui lòng chọn bình hoặc túi đựng sữa','warn');return null}var __pumpC=mcFind(db,item.extra.containerId),__linked=(byId('careLinkedBagId')&&byId('careLinkedBagId').value)||'';var __pumpCapacityWarning=mybPumpCapacityMessage(__pumpC,item.amount);if(__pumpCapacityWarning){showToast(__pumpCapacityWarning,'warn');return null}if(__pumpC&&__pumpC.kind==='binh'&&mcIsBusyForPump(db,item.extra.containerId,__linked)){showToast('Bình "'+__pumpC.name+'" đang còn sữa. Vui lòng chọn bình rỗng hoặc túi trữ sữa.','warn');return null}item.extra.side=(byId('cPumpSide')&&byId('cPumpSide').value)||'';var __isNewPump=isNewPumpForm();item.storage=__isNewPump?'Ngăn mát':((byId('cStorage')&&byId('cStorage').value)||'');if(!item.storage){showToast('Vui lòng chọn vị trí bảo quản','warn');return null}item.status='Đang bảo quản';if(byId('cStatus'))byId('cStatus').value='Đang bảo quản';item.extra.expireDate=__isNewPump?pumpFridgeExpire72hFrom(item.startDate||item.date,item.timeFrom):((byId('cExpireDate')&&byId('cExpireDate').value)||milkExpireDateTimeFor(item.storage));if(item.amount<=0){showToast('Vui lòng nhập số ml hút sữa','warn');return null}}
   if(type==='sleep'){item.unit='phút';if(timeTo){item.amount=minutesBetweenDateTimes(startDate,timeFrom,endDate,timeTo);item.status='Bé đã dậy'}else{item.timeTo='';item.endDate=startDate;item.amount=0;item.status='Bé đang ngủ'}}
   if(type==='diaper'){item.unit='tã';item.amount=item.amount||1;item.extra.diaperType=(byId('cDiaperType')&&byId('cDiaperType').value)||'wet';item.extra.pee=diaperPeeCount(item);item.extra.poop=diaperPoopCount(item)}
   if(type==='weaning'){
@@ -4369,7 +4369,7 @@ function loadPushConfig(){
 function savePushConfig(cfg){
   localStorage.setItem(PUSH_CFG_KEY,JSON.stringify(cfg||loadPushConfig()));
 }
-// V17.22.75: keep a bounded, redacted diagnostic journal on this device.
+// V17.22.76: keep a bounded, redacted diagnostic journal on this device.
 // Do not store subscriptions, tokens, endpoint, VAPID keys, or raw HTTP response bodies.
 var PUSH_DIAG_KEY='meYeuBePushDiagnostics_v1764';
 function pushSafeLogText(message){
@@ -4403,7 +4403,7 @@ function pushLog(message,type){
 async function copyPushDiagnostics(){
   var entries=pushDiagnosticEntries();
   if(!entries.length){pushLog('Chưa có nhật ký để sao chép.','info');return}
-  var txt='MeYeuBe Push Diagnostics V17.22.75\n'+entries.map(function(e){return '['+e.time+'] ['+e.level+'] '+e.message}).join('\n');
+  var txt='MeYeuBe Push Diagnostics V17.22.76\n'+entries.map(function(e){return '['+e.time+'] ['+e.level+'] '+e.message}).join('\n');
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(txt);
     else{
@@ -6378,7 +6378,7 @@ function mcPickPumpContainer(id){
     return;
   }
   setValSafe('cContainerId',id);
-  pumpApplyDefaultFridge24(true);
+  pumpApplyDefaultFridge72(true);
   document.querySelectorAll('#cContainerChips .mcChip').forEach(function(el){
     el.classList.toggle('on',el.getAttribute('data-mc')===id);
   });
@@ -6399,11 +6399,11 @@ function mcSyncPumpHint(){
   if(c.kind==='tui'){
     var d=(byId('cDate')&&byId('cDate').value)||today();
     var t=(byId('cTimeFrom')&&byId('cTimeFrom').value)||'';
-    out.innerHTML='Túi này sẽ được đặt mã <b>'+esc(mcAutoBagCode(d,t))+'</b>, bảo quản Ngăn mát và HSD 24 giờ từ giờ hút.';
+    out.innerHTML='Túi này sẽ được đặt mã <b>'+esc(mcAutoBagCode(d,t))+'</b>, bảo quản Ngăn mát và HSD 72 giờ (3 ngày) từ giờ hút.';
   }else{
     var linked=(byId('careLinkedBagId')&&byId('careLinkedBagId').value)||'';
     if(mcIsBusyForPump(db,id,linked))out.innerHTML='⚠️ Bình <b>'+esc(c.name)+'</b> đang còn sữa, không thể chọn cho mẻ hút mới.';
-    else out.textContent='Mẻ sữa này sẽ hiển thị trong kho với tên "'+c.name+'", bảo quản Ngăn mát và HSD 24 giờ từ giờ hút.';
+    else out.textContent='Mẻ sữa này sẽ hiển thị trong kho với tên "'+c.name+'", bảo quản Ngăn mát và HSD 72 giờ (3 ngày) từ giờ hút.';
   }
 }
 
