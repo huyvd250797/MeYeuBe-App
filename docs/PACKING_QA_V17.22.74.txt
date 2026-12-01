@@ -1,0 +1,9 @@
+Production build: PASS (Node 22.16.0)
+Release structure / JS syntax: PASS
+Packing V70 9/9; V71 2/2; V72 4/4; V73 5/5; V74 4/4
+Service worker 4/4
+Independent openpyxl + CSV reader: PASS (8 columns; numeric types; blank vs zero; header freeze/filter; CRC)
+Chromium mobile isolated module fixture: PASS menu toggle/outside, XLSX/CSV download; bottom edge after modal cancel and save with viewport resize; live money persistence.
+Not verified: real iOS Safari/PWA keyboard and safe area, Node 24, live Supabase. Full regression results separately recorded if executed.
+
+Full regression: 13/74 PASS, 61 FAIL (59 dependency/environment-related; package-cleanup.py and feature-modules.cjs also fail; no exemptions).

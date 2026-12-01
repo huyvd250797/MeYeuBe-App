@@ -21,3 +21,7 @@ html{min-height:var(--myb-full-height,100vh)}
 :root:has(body.mybViewportOpen){background:var(--ds-surface)!important}
 :root body.mybViewportOpen{background:var(--ds-surface)!important}
 :root.mybLaunching body{padding-bottom:0!important}
+
+/* V17.22.74: bottom navigation tracks the visible viewport, not a stale fixed layer after keyboard dismissal. */
+:root body>.bottomNav{position:fixed!important;left:0!important;right:0!important;margin-left:auto!important;margin-right:auto!important;transform:none!important;top:calc(var(--myb-nav-edge,100dvh) - var(--myb-nav-height,76px))!important;bottom:auto!important;transition:none!important;will-change:auto!important}
+:root.mybKeyboardOpen body>.bottomNav,:root body:has(#packingLists .pkOverlay.show)>.bottomNav{visibility:hidden!important;pointer-events:none!important}

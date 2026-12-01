@@ -1,3 +1,9 @@
+## V17.22.74 — Packing Export & Navigation Stability (2026-12-01)
+
+- Quản lý: đóng khi chạm ngoài hoặc chạm lại.
+- Xuất XLSX/CSV đúng 8 cột; giữ dữ liệu số và tiếng Việt.
+- Thanh điều hướng bám cạnh dưới viewport, cập nhật sau modal và bàn phím.
+
 ## V17.22.73 — Packing Premium UI & Live Currency (2026-12-01)
 
 - Compact planner, group filters, read-only detail, priority segments, full-screen icon picker and live VND formatting.

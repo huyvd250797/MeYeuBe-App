@@ -1,3 +1,7 @@
+# MeYeuBe V17.22.74 — Packing Export & Navigation Stability
+
+Sửa đóng/mở menu Quản lý, xuất danh sách XLSX/CSV và phục hồi vị trí thanh điều hướng sau modal. Không cần SQL migration mới. Xem `RELEASE_NOTES_V17.22.74.md`.
+
 # MeYeuBe V17.22.73 — Packing Premium UI & Live Currency
 
 Nâng cấp module Chuẩn bị đồ theo thiết kế đã duyệt: tiến độ dạng vòng, bộ lọc nhóm, danh sách gọn, chi tiết phân nhóm, form và bộ chọn icon fullscreen, định dạng tiền khi nhập. Không cần SQL migration mới. Xem `RELEASE_NOTES_V17.22.73.md`.

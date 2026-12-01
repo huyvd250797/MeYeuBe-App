@@ -1,4 +1,4 @@
-var APP_VERSION="17.22.73";
+var APP_VERSION="17.22.74";
 var KEY='meYeuBePWA_v4';
 function localDateISO(date){
   var d=date||new Date();
@@ -894,7 +894,7 @@ function syncCareNoteCount(){
   out.textContent=String((note.value||'').length)+'/200';
 }
 
-/* V17.22.73: served − discarded = actually consumed; one unit per meal. */
+/* V17.22.74: served − discarded = actually consumed; one unit per meal. */
 function weanAmountValue(id){var el=byId(id);return el&&el.value!==''?Number(el.value):NaN}
 function weanSetPrepared(amount){var n=Math.max(0,Math.min(9999,Number(amount)||0));setValSafe('cWeanPrepared',String(n));updateWeaningPreview()}
 function weanStepPrepared(delta){var n=weanAmountValue('cWeanPrepared');weanSetPrepared(Math.max(0,(Number.isFinite(n)?n:0)+Number(delta||0)))}
@@ -1013,7 +1013,7 @@ function renderCareDynamicFields(type,db){
   else if(type==='spitup') box.innerHTML='<div class="row3"><div><label>Mức độ *</label><select id="cSpitupLevel"><option value="Ít">Ít</option><option value="Vừa">Vừa</option><option value="Nhiều">Nhiều</option></select></div><div><label>Sau bú (phút)</label><input id="cSpitupAfter" type="number" min="0" step="1" placeholder="Ví dụ: 15"></div><div><label>Dạng</label><select id="cSpitupType"><option value="Trớ">Trớ</option><option value="Nôn">Nôn</option></select></div></div>';
   ['cTimeFrom','cTimeTo','cDate','cEndDate'].forEach(function(id){var el=byId(id);if(el&&!el.__careSync){el.addEventListener('change',function(){syncCareDurationPreview();if((window.__careSelectedType||'')==='pump'){pumpApplyDefaultFridge24(true);syncPumpUI();}});el.__careSync=true}});syncCareDurationPreview();
 }
-/* V17.22.73 · Local timer for an unfinished weaning session. Does not write an
+/* V17.22.74 · Local timer for an unfinished weaning session. Does not write an
    incomplete care event to Cloud; saving remains an explicit action. */
 var WEAN_TIMER_KEY='meYeuBeWeaningTimer_v1';
 function weaningTimerTarget(){try{return mybDataClient.target(loadCloudConfig())}catch(e){return ''}}
@@ -1061,7 +1061,7 @@ function resetCareForm(){setValSafe('careEditIndex','');setValSafe('careLinkedBa
 function minutesBetweenTimes(f,t){if(!f||!t)return 0;var a=f.split(':').map(Number),b=t.split(':').map(Number);var m1=a[0]*60+a[1],m2=b[0]*60+b[1];if(m2<m1)m2+=1440;return Math.max(0,m2-m1)}
 function fmtMinutes(min){min=Math.round(min||0);var h=Math.floor(min/60),m=min%60;return h? h+'h'+String(m).padStart(2,'0') : m+' phút'}
 function newCareId(prefix){return (prefix||'CE')+'_'+Date.now()+'_'+Math.random().toString(16).slice(2,7)}
-/* V17.22.73 — Unified bottle capacity warning for the pump form and server rejection. */
+/* V17.22.74 — Unified bottle capacity warning for the pump form and server rejection. */
 function mybPumpCapacityMessage(container, amount){
   if(!container||container.kind!=='binh')return '';
   var stored=(container.capacity!==undefined&&container.capacity!==null)?container.capacity:container.capacityMl;
@@ -4369,7 +4369,7 @@ function loadPushConfig(){
 function savePushConfig(cfg){
   localStorage.setItem(PUSH_CFG_KEY,JSON.stringify(cfg||loadPushConfig()));
 }
-// V17.22.73: keep a bounded, redacted diagnostic journal on this device.
+// V17.22.74: keep a bounded, redacted diagnostic journal on this device.
 // Do not store subscriptions, tokens, endpoint, VAPID keys, or raw HTTP response bodies.
 var PUSH_DIAG_KEY='meYeuBePushDiagnostics_v1764';
 function pushSafeLogText(message){
@@ -4403,7 +4403,7 @@ function pushLog(message,type){
 async function copyPushDiagnostics(){
   var entries=pushDiagnosticEntries();
   if(!entries.length){pushLog('Chưa có nhật ký để sao chép.','info');return}
-  var txt='MeYeuBe Push Diagnostics V17.22.73\n'+entries.map(function(e){return '['+e.time+'] ['+e.level+'] '+e.message}).join('\n');
+  var txt='MeYeuBe Push Diagnostics V17.22.74\n'+entries.map(function(e){return '['+e.time+'] ['+e.level+'] '+e.message}).join('\n');
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(txt);
     else{
@@ -5008,6 +5008,7 @@ function exportYearSummaryPdf(){
     return r.width>=vw*0.85 && r.height>=vh*0.6;            /* phủ gần kín màn hình mới tính là popup */
   }
   function anyPopupOpen(){
+    if(document.querySelector('.pkOverlay.show'))return true;
     var list=document.querySelectorAll(CAND);
     for(var i=0;i<list.length;i++){if(isBlockingPopup(list[i]))return true}
     return false;
@@ -10488,7 +10489,7 @@ else document.addEventListener('DOMContentLoaded',function(){setTimeout(tl8Init,
 (function(){
   var S={active:false,y:0,raf:null,lastY:0,lastX:0,obs:null};
   var OPEN_SEL=[
-    '.tl8Sheet.show','.tl8Overlay.show','.moreSheet.show','.streakOverlay.show',
+    '.pkOverlay.show','.tl8Sheet.show','.tl8Overlay.show','.moreSheet.show','.streakOverlay.show',
     '.milkBagPickerOverlay.show','.milkBagDetailOverlay.show','.careFormOverlay.show',
     '.careDetailOverlay.show','.smartAlertOverlay.show','.notificationOverlay.show',
     '.bkOverlay.show','.bkImportOverlay.show','.bkExportOverlay.show','.bkRestoreOverlay.show',
@@ -10533,7 +10534,7 @@ else document.addEventListener('DOMContentLoaded',function(){setTimeout(tl8Init,
   function applyLock(){
     var b=document.body,h=document.documentElement;if(!b||!h)return;
     if(S.active)return;
-    S.active=true;S.y=curY();
+    S.active=true;S.y=curY();if(document.querySelector('.pkOverlay.show')&&b.classList.contains('mybScrollLock')&&/^-[0-9.]+px$/.test(b.style.top))S.y=Math.max(0,-parseFloat(b.style.top));
     try{
       var ptr=byId('pullToRefreshIndicator');
       b.style.transform='';b.style.transition='';
@@ -10667,11 +10668,11 @@ else document.addEventListener('DOMContentLoaded',function(){setTimeout(tl8Init,
   function scrollableFrom(node){var layer=inLayer(node),n=node&&node.nodeType===1?node:(node&&node.parentElement);while(n&&n!==document.body&&n!==document.documentElement){try{var st=getComputedStyle(n),oy=st.overflowY;if(n.matches&&n.matches(SCROLL_SEL)&&n.scrollHeight>n.clientHeight+1)return n;if((oy==='auto'||oy==='scroll'||oy==='overlay')&&n.scrollHeight>n.clientHeight+1)return n}catch(e){}if(n===layer)break;n=n.parentElement}return null}
   function touchStart(e){var t=e.touches&&e.touches[0];if(t){state.lastY=t.clientY;state.lastX=t.clientX}}
   function touchMove(e){if(!state.locked&&!anyOpen())return;var t=e.touches&&e.touches[0];if(!t)return;var dx=t.clientX-state.lastX,dy=t.clientY-state.lastY;state.lastY=t.clientY;state.lastX=t.clientX;if(e.target&&e.target.closest&&e.target.closest('.pkGroupChips,.tl8RecordChipBar,.tl8RecordChipBarSlim,.tl8DetailActionScroller,.milkSwipeShell,.milkSwipeActions,.careRecordSwipe,.careRecordActions')&&Math.abs(dx)>Math.abs(dy)*1.05)return;var sc=scrollableFrom(e.target);if(!sc){e.preventDefault();return}var atTop=sc.scrollTop<=0,atBottom=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1;if((atTop&&dy>0)||(atBottom&&dy<0))e.preventDefault()}
-  window.mybOverlayCore={isOpen:anyOpen,sync:sync,schedule:schedule,lock:lock,unlock:unlock,
+  window.mybOverlayCore={isOpen:function(){return anyOpen()||!!document.querySelector('.pkOverlay.show')},sync:sync,schedule:schedule,lock:lock,unlock:unlock,
     open:function(el,cls){if(typeof el==='string')el=byId(el);if(!el)return;el.classList.add(cls||'show');el.setAttribute('aria-hidden','false');sync()},
     close:function(el,cls){if(typeof el==='string')el=byId(el);if(!el)return;el.classList.remove(cls||'show');el.setAttribute('aria-hidden','true');schedule()}
   };
-  window.mybAnyBottomSheetOpen=anyOpen;
+  window.mybAnyBottomSheetOpen=function(){return anyOpen()||!!document.querySelector('.pkOverlay.show')};
   try{document.addEventListener('touchstart',touchStart,{passive:true,capture:true});document.addEventListener('touchmove',touchMove,{passive:false,capture:true})}catch(e){}
   try{new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','aria-hidden']})}catch(e){}
   if(typeof tl8Show==='function'&&!window.__tl8ShowV1505){window.__tl8ShowV1505=tl8Show;window.tl8Show=function(el){var r=window.__tl8ShowV1505.apply(this,arguments);try{sync()}catch(e){}return r}}
@@ -12302,7 +12303,7 @@ function toggleJsonQuickBackup(ev){
 
   function anyOpenLayer(){
     try{
-      return !!(document.querySelector('#careFormOverlay.show,#milkBagPickerOverlay.show,#tfOverlay.show,#moreSheet.show,#tl8Sheet.show,#streakOverlay.show,#babyInfoOverlay.show,#smartAlertOverlay.show,#notificationOverlay.show')||
+      return !!(document.querySelector('.pkOverlay.show,#careFormOverlay.show,#milkBagPickerOverlay.show,#tfOverlay.show,#moreSheet.show,#tl8Sheet.show,#streakOverlay.show,#babyInfoOverlay.show,#smartAlertOverlay.show,#notificationOverlay.show')||
         Array.prototype.some.call(document.querySelectorAll('#hb2Modal,.hb2Modal'),function(x){return x&&!x.classList.contains('hidden')&&getComputedStyle(x).display!=='none'}));
     }catch(e){return false}
   }
@@ -12543,7 +12544,7 @@ function toggleJsonQuickBackup(ev){
   }
 
   /* 4) Đóng modal tệp phải trả lại scroll toàn app nếu không còn popup thật sự. */
-  function openLayerLeft(){try{return !!document.querySelector('.careFormOverlay.show,.milkBagPickerOverlay.show,.tfOverlay.show,.moreSheet.show,.tl8Sheet.show,.babyInfoOverlay.show,.smartAlertOverlay.show,.notificationOverlay.show,.hb2Modal:not(.hidden)')}catch(e){return false}}
+  function openLayerLeft(){try{return !!document.querySelector('.pkOverlay.show,.careFormOverlay.show,.milkBagPickerOverlay.show,.tfOverlay.show,.moreSheet.show,.tl8Sheet.show,.babyInfoOverlay.show,.smartAlertOverlay.show,.notificationOverlay.show,.hb2Modal:not(.hidden)')}catch(e){return false}}
   if(typeof window.hb2CloseModal==='function'&&!window.__hb2CloseModalV1540){var hbc=window.hb2CloseModal;window.__hb2CloseModalV1540=hbc;window.hb2CloseModal=function(){var r=hbc.apply(this,arguments);setTimeout(function(){if(!openLayerLeft()){try{if(typeof mybReleaseScrollLocks==='function')mybReleaseScrollLocks(true)}catch(e){};document.body.classList.remove('hb2ModalOpen','mybScrollLock','mybBottomSheetLock','careModalOpen');document.documentElement.classList.remove('mybScrollLock','mybBottomSheetLock');document.body.style.position='';document.body.style.top='';document.body.style.left='';document.body.style.right='';document.body.style.width='';document.body.style.overflow='';document.documentElement.style.overflow=''}},50);return r}}
 })();
 

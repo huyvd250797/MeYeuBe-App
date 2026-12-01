@@ -1,0 +1,41 @@
+
+> me-yeu-be@17.22.74 build
+> node build_web.cjs
+
+{
+  "version": "17.22.74",
+  "node": "v22.16.0",
+  "sourceScriptRequests": 71,
+  "productionScriptRequests": 2,
+  "lazyExecutionFiles": [
+    "src/features/backup/service.js",
+    "src/features/backup/ui.js"
+  ],
+  "head": {
+    "name": "assets/head.894669e55e4d.js",
+    "raw": 20116,
+    "bytes": 16038,
+    "gzip": 5587
+  },
+  "critical": {
+    "name": "assets/app.c8fb292259e1.js",
+    "raw": 1619912,
+    "bytes": 1426171,
+    "gzip": 396628
+  },
+  "css": {
+    "name": "assets/app.e4fbc25815ec.css",
+    "raw": 651718,
+    "bytes": 651718,
+    "gzip": 118676
+  },
+  "backup": {
+    "name": "assets/backup.43c7f57526a7.js",
+    "raw": 21448,
+    "bytes": 21318,
+    "gzip": 7782
+  },
+  "initialJsBefore": 1657628,
+  "initialJsAfter": 1442209,
+  "notes": "Local bytes only; no production latency guarantee. SW precaches lazy chunk for offline readiness. Node24 embedded Acorn AST parity enforced; functions are not renamed."
+}

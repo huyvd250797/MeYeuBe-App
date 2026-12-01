@@ -272,3 +272,14 @@
 :root body #packingLists .pkIconScreen .pkIconChoice small{font-size:11px;text-align:center}
 :root body #packingLists .pkIconScreen #pkIconEmpty{color:var(--muted);text-align:center;font-size:13px;margin:10px}
 @media(max-width:360px){:root body #packingLists .pkSummary73{grid-template-columns:1fr}:root body #packingLists .pkCostRows{border-left:0;padding-left:0;border-top:1px solid var(--pk-line)}:root body #packingLists .pkRow73 .pkItemIcon{width:30px;font-size:23px}:root body #packingLists .pkItemSide{max-width:90px}:root body #packingLists .pkPriorityChoices button{font-size:11px!important}}
+/* V17.22.74: explicit popovers, dismiss on outside tap or trigger tap. */
+:root body #packingLists .pkHeaderActions{position:relative;flex-wrap:nowrap;gap:6px}
+:root body #packingLists .pkHeaderPop{position:relative;flex:none}
+:root body #packingLists .pkHeaderPop .pkHeadIcon,:root body #packingLists .pkHeaderPop .pkManageBtn{display:flex;align-items:center;justify-content:center;min-height:38px!important;background:var(--pk-soft)!important;color:var(--pk-accent)!important;border:1px solid var(--pk-line)!important;white-space:nowrap!important}
+:root body #packingLists .pkHeaderPop .pkHeadIcon{width:40px!important;padding:7px!important}
+:root body #packingLists .pkPopPanel[hidden]{display:none!important}
+:root body #packingLists .pkPopPanel{position:absolute;top:calc(100% + 5px);right:0;z-index:110;display:grid;gap:3px;width:min(224px,75vw);padding:7px;background:var(--card,#131b28);border:1px solid var(--pk-line);border-radius:12px;box-shadow:0 10px 30px #0004}
+:root body #packingLists .pkExport .pkPopPanel{right:0;width:170px}
+:root body #packingLists .pkPopPanel strong{padding:6px 9px;font-size:12px;color:var(--muted)}
+:root body #packingLists .pkPopPanel button{background:transparent!important;color:var(--text)!important;text-align:left;justify-content:flex-start;border:0!important;min-height:40px!important;font-weight:600!important}
+:root body #packingLists .pkPopPanel button.pkDangerText{color:#e76379!important;border-top:1px solid var(--pk-line)!important}

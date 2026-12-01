@@ -1,1 +1,1 @@
-# MeYeuBe V17.22.73 — Packing Premium UI & Live Currency
+# MeYeuBe V17.22.74 — Packing Export & Navigation Stability
