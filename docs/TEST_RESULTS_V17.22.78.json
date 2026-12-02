@@ -1,0 +1,18 @@
+{
+  "version": "17.22.78",
+  "node": "v22.16.0",
+  "production_build": "PASS",
+  "release_check": "PASS",
+  "starter_unit": "5/5 PASS",
+  "starter_browser": "PASS (mock repository, Chromium)",
+  "packing_v70_v75": "PASS all 6 scripts",
+  "layout_v76": "PASS",
+  "weaning_v69": "PASS",
+  "weaning_library_v77_unit": "PASS before final wording update",
+  "weaning_library_v77_browser": "PASS before final wording update",
+  "service_worker": "4/4 PASS before final wording update",
+  "full_regression": "NOT RUN",
+  "live_supabase": "NOT RUN",
+  "iphone": "NOT RUN",
+  "node24": "NOT RUN"
+}

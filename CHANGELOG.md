@@ -1,3 +1,7 @@
+## V17.22.78 — Weaning 30-Day Starter Menu (2026-12-02)
+
+- Thêm bộ công thức theo ảnh và lịch 30 ngày linh hoạt, xác nhận trước khi lưu.
+
 ## V17.22.77 — Weaning Menu & Food Library (2026-12-02)
 
 - Thư viện thực phẩm, công thức, lịch ăn ngày/tuần, nguyên liệu mua sắm, lịch sử phản ứng liên kết ghi nhận ăn dặm.

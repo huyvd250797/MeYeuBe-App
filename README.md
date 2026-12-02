@@ -1,3 +1,7 @@
+# MeYeuBe V17.22.78 — Weaning 30-Day Starter Menu
+
+Bộ 30 món tham khảo đã hiệu chỉnh và mẫu 30 ngày linh hoạt. Vào Thêm → Thực đơn ăn dặm → Món ăn hoặc Thực đơn. Không cần migration SQL mới. Xem RELEASE_NOTES_V17.22.78.md.
+
 # MeYeuBe V17.22.77 — Weaning Menu & Food Library
 
 Thực đơn ăn dặm, thư viện thực phẩm và món ăn, tích hợp ghi nhận và Chuẩn bị đồ. Không có migration SQL mới; yêu cầu migration ghi nhận ăn dặm V17.22.68 đã áp dụng. Xem `RELEASE_NOTES_V17.22.77.md`.

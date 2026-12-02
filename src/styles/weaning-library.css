@@ -29,3 +29,7 @@
 .weanDishSection .wlCarePick{font-size:13px!important;margin:6px 0!important;min-height:38px!important;width:100%}
 #cWeanRecipeSelect[hidden]{display:none!important}#cWeanIngredients{font-size:16px!important;min-height:70px}
 @media(min-width:720px){#weaningLibrary .wlGrid{grid-template-columns:repeat(4,minmax(0,1fr))}#weaningLibrary .wlTabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* V17.22.78 — starter pack and 30-day preview */
+#weaningLibrary .wlStarterCard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+#weaningLibrary .wlStarterTop{display:flex;align-items:center;gap:10px}#weaningLibrary .wlStarterTop>span{font-size:30px;background:var(--ds-raised);border-radius:13px;padding:8px}#weaningLibrary .wlStarterTop b{font-size:17px}#weaningLibrary .wlStarterCard p{margin:9px 0;color:var(--muted)}
+#weaningLibrary .wlStarterDays{display:grid;gap:5px;margin:12px 0}#weaningLibrary .wlStarterDay{display:grid;grid-template-columns:56px 76px minmax(0,1fr);align-items:center;gap:8px;padding:10px 8px;border:1px solid var(--line);border-radius:12px;background:var(--ds-raised)}#weaningLibrary .wlStarterDay strong{font-size:13px}#weaningLibrary .wlStarterConfirm{display:flex;gap:10px;align-items:flex-start;padding:12px 0}#weaningLibrary .wlStarterConfirm input{width:20px;height:20px;flex:none;accent-color:var(--brand)}
