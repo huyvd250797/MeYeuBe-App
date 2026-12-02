@@ -37,7 +37,10 @@ ctx.renderCareDynamicFields('weaning',{});
 const html=fields.careDynamicFields.innerHTML;
 for(const required of ['cWeanDiscarded','cWeanPrepared','cWeanConsumed','weanPresets','weanOptional','<details','Bé bỏ bao nhiêu'])assert(html.includes(required),required+' missing');
 assert(html.includes('milkSourcePanel weanCalcPanel')&&html.includes('ĂN DẶM / TỰ TÍNH')&&html.includes('TỰ ĐỘNG'));assert(html.includes('weanWastePresets')&&html.includes('weanActualDisplay'));assert(!/milkBagPicker|milkSourceList|milkProgressBox|Thêm túi sữa/.test(html));
-assert(!html.includes('cWeanIngredients'),'ingredient input unexpectedly present');
+// V17.22.77 intentionally restores ingredient input in optional details for library integration.
+assert(html.includes('cWeanIngredients')&&html.indexOf('cWeanIngredients')>html.indexOf('weanOptional'));
+field('cWeanIngredients','Gạo, Bí đỏ, Gạo');field('cWeanRecipeId','r4');field('cWeanPlanId','plan1');
+ev=ctx.getCareEventFromForm({});assert.deepEqual(Array.from(ev.extra.ingredients),['Gạo','Bí đỏ']);assert.equal(ev.extra.menuPlanId,'plan1');ctx.window.__careFormIsCopy=true;assert.equal(ctx.getCareEventFromForm({}).extra.menuPlanId,'');ctx.window.__careFormIsCopy=false;
 assert(!html.includes('cWeanConsumed" type="number"'),'consumed should be readonly');
 // Start/stop timer remains local and shows orange eating status; no implicit care write.
 ctx.startWeaningTimer();assert(ctx.loadWeaningTimer());assert.equal(ctx.babyStatusMeta({}).cls,'bcStatusEating');

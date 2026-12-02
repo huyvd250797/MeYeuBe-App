@@ -1,0 +1,31 @@
+/* Premium library, local scope; uses existing theme tokens. */
+#weaningLibrary{font-size:14px;line-height:1.45;padding-bottom:110px;color:var(--text)}
+#weaningLibrary .wlHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+#weaningLibrary .wlHeader span{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+#weaningLibrary h2{font-size:23px;margin:3px 0}#weaningLibrary h3{font-size:16px;margin:8px 0}
+#weaningLibrary #wlStatus,#weaningLibrary #wlEditStatus{font-size:12px;color:var(--muted);margin:5px 0}
+#weaningLibrary .wlHero{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px;border-radius:20px;background:var(--ds-raised);border:1px solid var(--line);margin:12px 0}
+#weaningLibrary .wlHero b{font-size:19px}#weaningLibrary .wlHero span{font-size:43px}#weaningLibrary small{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+#weaningLibrary .wlTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0 15px}
+#weaningLibrary button{width:auto!important;min-height:40px;font-size:13px!important;padding:9px 12px!important;margin:0!important;border-radius:11px;white-space:normal;line-height:1.25}
+#weaningLibrary .wlTabs button{background:var(--card);color:var(--text);border:1px solid var(--line)}
+#weaningLibrary .wlTabs .wlActive,#weaningLibrary .wlActive{background:var(--brand)!important;color:var(--ds-on-brand)!important;border-color:transparent!important}
+#weaningLibrary .wlSmall{min-width:40px;flex:none}
+#weaningLibrary .wlToolbar,#weaningLibrary .wlRow{display:flex;align-items:center;gap:8px;margin:10px 0;min-width:0}
+#weaningLibrary .wlToolbar input,#weaningLibrary .wlRow>*{flex:1;min-width:0}
+#weaningLibrary input:not([type=checkbox]),#weaningLibrary select,#weaningLibrary textarea{width:100%;min-width:0;font-size:16px!important;min-height:42px;margin:5px 0;box-sizing:border-box}
+#weaningLibrary .wlAge input{width:20px;height:20px;vertical-align:middle;accent-color:var(--brand)}
+#weaningLibrary .wlGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+#weaningLibrary .wlTile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere;min-width:0}
+#weaningLibrary .wlTile button:first-of-type{margin-top:auto!important}
+#weaningLibrary .wlEmoji{display:flex;align-items:center;justify-content:center;font-size:38px;background:var(--ds-raised);border-radius:13px;height:70px;margin-bottom:3px}
+#weaningLibrary .wlDay,#weaningLibrary .wlGuide,#weaningLibrary .wlEditor,#weaningLibrary .wlDetail{background:var(--card);border:1px solid var(--line);padding:13px;border-radius:16px;margin:10px 0;overflow-wrap:anywhere}
+#weaningLibrary .wlDetail>button{margin:5px 0!important}#weaningLibrary .wlDetail .wlEmoji{margin-top:12px}
+#weaningLibrary .wlMeal{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+#weaningLibrary .wlMeal>div{flex:1;min-width:100px}#weaningLibrary .wlMeal>span{font-size:25px}
+#weaningLibrary .wlStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#weaningLibrary .wlStats div{border:1px solid var(--line);background:var(--card);padding:10px;border-radius:14px}#weaningLibrary .wlStats b{font-size:22px}
+#weaningLibrary .wlIngredient{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.75fr) minmax(0,.8fr) 40px;gap:4px;align-items:center;margin:5px 0}
+#weaningLibrary .wlHint{color:var(--muted);font-size:13px}#weaningLibrary .wlEditor textarea{min-height:90px}#weaningLibrary a{color:var(--ds-accent)}
+.weanDishSection .wlCarePick{font-size:13px!important;margin:6px 0!important;min-height:38px!important;width:100%}
+#cWeanRecipeSelect[hidden]{display:none!important}#cWeanIngredients{font-size:16px!important;min-height:70px}
+@media(min-width:720px){#weaningLibrary .wlGrid{grid-template-columns:repeat(4,minmax(0,1fr))}#weaningLibrary .wlTabs{grid-template-columns:repeat(4,minmax(0,1fr))}}

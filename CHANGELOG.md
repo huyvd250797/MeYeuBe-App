@@ -1,3 +1,7 @@
+## V17.22.77 — Weaning Menu & Food Library (2026-12-02)
+
+- Thư viện thực phẩm, công thức, lịch ăn ngày/tuần, nguyên liệu mua sắm, lịch sử phản ứng liên kết ghi nhận ăn dặm.
+
 ## V17.22.76 — Dashboard Layout Studio & Smooth Reorder (2026-12-01)
 - HSD mặc định mẻ hút mới 72 giờ; giữ hạn dữ liệu đã lưu.
 - Dashboard spacing, cấu hình kéo thả dạng nháp, xem trước chỉ số, FLIP reorder cho Chuẩn bị đồ.

@@ -1,4 +1,4 @@
-var APP_VERSION="17.22.76";
+var APP_VERSION="17.22.77";
 var KEY='meYeuBePWA_v4';
 function localDateISO(date){
   var d=date||new Date();
@@ -894,7 +894,7 @@ function syncCareNoteCount(){
   out.textContent=String((note.value||'').length)+'/200';
 }
 
-/* V17.22.76: served − discarded = actually consumed; one unit per meal. */
+/* V17.22.77: served − discarded = actually consumed; one unit per meal. */
 function weanAmountValue(id){var el=byId(id);return el&&el.value!==''?Number(el.value):NaN}
 function weanSetPrepared(amount){var n=Math.max(0,Math.min(9999,Number(amount)||0));setValSafe('cWeanPrepared',String(n));updateWeaningPreview()}
 function weanStepPrepared(delta){var n=weanAmountValue('cWeanPrepared');weanSetPrepared(Math.max(0,(Number.isFinite(n)?n:0)+Number(delta||0)))}
@@ -991,7 +991,7 @@ function renderCareDynamicFields(type,db){
   }
   else if(type==='weaning') {
     box.innerHTML='<div class="weanForm">'+
-      '<div class="weanSection weanDishSection"><label for="cWeanDish">Tên món ăn *</label><input id="cWeanDish" maxlength="120" placeholder="Ví dụ: Cháo bí đỏ" autocomplete="off"></div>'+
+      '<div class="weanSection weanDishSection"><label for="cWeanDish">Tên món ăn *</label><input id="cWeanDish" maxlength="120" placeholder="Ví dụ: Cháo bí đỏ" autocomplete="off"><button type="button" class="secondary wlCarePick" onclick="mybWeaningLibrary.picker()">📚 Chọn món từ thư viện</button><select id="cWeanRecipeSelect" hidden aria-label="Chọn món ăn" onchange="mybWeaningLibrary.selectPicker(this.value)"></select><input type="hidden" id="cWeanRecipeId"><input type="hidden" id="cWeanPlanId"></div>'+
       '<div class="weanSection"><div class="weanTitle">🥣 Bé ăn bao nhiêu? *</div><p class="weanHelper">Nhập lượng chuẩn bị, sau đó nhập lượng bé bỏ. Ứng dụng tự tính thực ăn.</p>'+
       '<div class="weanStepRow"><button type="button" id="weanPreparedLess" class="weanStepBtn weanMinus" onclick="weanStepPrepared(-10)" aria-label="Giảm lượng chuẩn bị">−</button><input id="cWeanPrepared" type="number" inputmode="decimal" min="0" max="9999" step="0.1" placeholder="Ví dụ: 60" oninput="updateWeaningPreview()"><select id="cWeanUnit" onchange="updateWeaningPreview()" aria-label="Đơn vị"><option value="g">g</option><option value="ml">ml</option></select><button type="button" id="weanPreparedMore" class="weanStepBtn weanPlus" onclick="weanStepPrepared(10)" aria-label="Tăng lượng chuẩn bị">＋</button></div>'+
       '<div id="weanPresets" class="weanPresets"><span>Gợi ý nhanh</span>'+[30,50,60,80].map(function(n){return '<button type="button" data-wean-preset="'+n+'" onclick="weanSetPrepared('+n+')">'+n+' <span class="weanPresetUnit">g</span></button>'}).join('')+'</div></div>'+
@@ -1001,7 +1001,7 @@ function renderCareDynamicFields(type,db){
       '<label id="weanActualLabel" for="weanActualDisplay">Số g bé ăn thực tế</label><input id="weanActualDisplay" readonly value="0 g" aria-live="polite"><input id="cWeanConsumed" type="hidden" readonly>'+
       '<p id="weanCalcHelp" class="weanCalcHelp"></p><div id="weanAmountPreview" class="weanAmountPreview" role="status" aria-live="polite" hidden></div></div>'+
       '<details class="weanOptional" id="weanOptional"><summary>＋ Thêm thông tin <small>(không bắt buộc)</small></summary><div class="weanOptionalBody">'+
-      '<label for="cWeanMeal">Bữa ăn</label><select id="cWeanMeal"><option value="Sáng">Bữa sáng</option><option value="Trưa">Bữa trưa</option><option value="Chiều">Bữa chiều</option><option value="Tối">Bữa tối</option><option value="Phụ">Bữa phụ</option></select>'+
+      '<label for="cWeanIngredients">Nguyên liệu thực tế (ngăn cách bằng dấu phẩy)</label><textarea id="cWeanIngredients" maxlength="3600" placeholder="Ví dụ: Gạo, Bí đỏ"></textarea><small>Kiểm tra nguyên liệu thực tế trước khi lưu; không tự xác định dị ứng từ công thức.</small><label for="cWeanMeal">Bữa ăn</label><select id="cWeanMeal"><option value="Sáng">Bữa sáng</option><option value="Trưa">Bữa trưa</option><option value="Chiều">Bữa chiều</option><option value="Tối">Bữa tối</option><option value="Phụ">Bữa phụ</option></select>'+
       '<label for="cWeanMethod">Phương pháp</label><select id="cWeanMethod"><option value="Truyền thống">Truyền thống</option><option value="BLW">BLW</option><option value="Kết hợp">Kết hợp</option></select>'+
       '<label for="cWeanReaction">Phản ứng của bé</label><select id="cWeanReaction"><option value="Bình thường">Bình thường</option><option value="Thích">Thích</option><option value="Không thích">Không thích</option><option value="Từ chối">Từ chối ăn</option></select>'+
       '<label for="cWeanSymptoms">Biểu hiện sau ăn</label><select id="cWeanSymptoms"><option value="">Không ghi nhận</option><option value="Bình thường">Bình thường</option><option value="Nôn / trớ">Nôn / trớ</option><option value="Nổi mẩn">Nổi mẩn</option><option value="Tiêu chảy">Tiêu chảy</option><option value="Khác">Khác (ghi chú bên dưới)</option></select>'+
@@ -1013,7 +1013,7 @@ function renderCareDynamicFields(type,db){
   else if(type==='spitup') box.innerHTML='<div class="row3"><div><label>Mức độ *</label><select id="cSpitupLevel"><option value="Ít">Ít</option><option value="Vừa">Vừa</option><option value="Nhiều">Nhiều</option></select></div><div><label>Sau bú (phút)</label><input id="cSpitupAfter" type="number" min="0" step="1" placeholder="Ví dụ: 15"></div><div><label>Dạng</label><select id="cSpitupType"><option value="Trớ">Trớ</option><option value="Nôn">Nôn</option></select></div></div>';
   ['cTimeFrom','cTimeTo','cDate','cEndDate'].forEach(function(id){var el=byId(id);if(el&&!el.__careSync){el.addEventListener('change',function(){syncCareDurationPreview();if((window.__careSelectedType||'')==='pump'){pumpApplyDefaultFridge72(true);syncPumpUI();}});el.__careSync=true}});syncCareDurationPreview();
 }
-/* V17.22.76 · Local timer for an unfinished weaning session. Does not write an
+/* V17.22.77 · Local timer for an unfinished weaning session. Does not write an
    incomplete care event to Cloud; saving remains an explicit action. */
 var WEAN_TIMER_KEY='meYeuBeWeaningTimer_v1';
 function weaningTimerTarget(){try{return mybDataClient.target(loadCloudConfig())}catch(e){return ''}}
@@ -1061,7 +1061,7 @@ function resetCareForm(){setValSafe('careEditIndex','');setValSafe('careLinkedBa
 function minutesBetweenTimes(f,t){if(!f||!t)return 0;var a=f.split(':').map(Number),b=t.split(':').map(Number);var m1=a[0]*60+a[1],m2=b[0]*60+b[1];if(m2<m1)m2+=1440;return Math.max(0,m2-m1)}
 function fmtMinutes(min){min=Math.round(min||0);var h=Math.floor(min/60),m=min%60;return h? h+'h'+String(m).padStart(2,'0') : m+' phút'}
 function newCareId(prefix){return (prefix||'CE')+'_'+Date.now()+'_'+Math.random().toString(16).slice(2,7)}
-/* V17.22.76 — Unified bottle capacity warning for the pump form and server rejection. */
+/* V17.22.77 — Unified bottle capacity warning for the pump form and server rejection. */
 function mybPumpCapacityMessage(container, amount){
   if(!container||container.kind!=='binh')return '';
   var stored=(container.capacity!==undefined&&container.capacity!==null)?container.capacity:container.capacityMl;
@@ -1112,9 +1112,11 @@ function getCareEventFromForm(db){
     if(activeWean){showToast('Bữa ăn đang diễn ra. Vui lòng bấm Kết thúc ăn trước khi lưu.','warn');return null}
     item.amount=Math.round((prepared-waste)*10)/10;item.unit=unit;
     item.status='Đã ăn';
+    var ingredients=((byId('cWeanIngredients')&&byId('cWeanIngredients').value)||'').split(',').map(function(x){return x.trim()}).filter(Boolean);
+    ingredients=Array.from(new Set(ingredients));if(ingredients.length>30||ingredients.some(function(x){return x.length>120})){showToast('Tối đa 30 nguyên liệu, mỗi tên tối đa 120 ký tự.','warn');return null}
     item.extra={dish:dish,meal:(byId('cWeanMeal')&&byId('cWeanMeal').value)||'Sáng',
       method:(byId('cWeanMethod')&&byId('cWeanMethod').value)||'Truyền thống',
-      ingredients:[],prepared:prepared,discarded:waste,leftover:waste,
+      ingredients:ingredients,recipeId:(byId('cWeanRecipeId')&&byId('cWeanRecipeId').value)||'',menuPlanId:window.__careFormIsCopy?'':((byId('cWeanPlanId')&&byId('cWeanPlanId').value)||''),prepared:prepared,discarded:waste,leftover:waste,
       reaction:(byId('cWeanReaction')&&byId('cWeanReaction').value)||'Bình thường',
       symptoms:(byId('cWeanSymptoms')&&byId('cWeanSymptoms').value)||''};
   }
@@ -2749,7 +2751,7 @@ function openCareAddFromDetail(type,date){var inputType=normalizeCareInputType(t
 function handleCareTypeBlock(type){if(window.__careFormModalOpen)selectCareType(type);else openCareFormModal(type)}
 function fillCareEditForm(i){var x=load().careEvents[i];if(!x)return;var originalType=x.type||'feed',inputType=normalizeCareInputType(originalType);setValSafe('careEditIndex',i);setValSafe('careLinkedBagId',x.linkedBagId||'');window.__careFormIsCopy=false;window.__careSelectedType=inputType;window.__milkFeedSourcesKeep=(inputType==='feed'&&(x.source||'direct')==='stored');if(window.__milkFeedSourcesKeep){window.__milkFeedSources=bagSourcesFromEvent(x).map(function(s){return Object.assign({},s)})}selectCareType(inputType);setValSafe('cDate',x.startDate||x.date);setValSafe('cEndDate',x.endDate||x.date||x.startDate);setValSafe('cTimeFrom',x.timeFrom);setValSafe('cTimeTo',x.timeTo);setValSafe('cNote',x.note);setValSafe('cAmount',x.amount||'');syncCareDurationPreview();if(inputType==='feed'){setValSafe('cFeedSource',x.source||'direct');renderCareDynamicFields('feed',load());setValSafe('cFeedSource',x.source||'direct');if((x.source||'direct')==='stored'){var takenTotal=milkFeedSourcesState().reduce(function(t,s){return t+Number(s.usedMl||0)},0);setValSafe('cAmount',takenTotal||(x.extra&&x.extra.takenMl)||x.amount||'');setValSafe('cFeedWasteMl',x.wasteMl||0);renderMilkSourceList();}else{setValSafe('cAmount',x.amount||'')}toggleFeedSourceFields();}if(inputType==='pump'){var __dbp=load(),__bagp=(typeof findPumpBagForEvent==='function')?findPumpBagForEvent(__dbp,x,window.__pumpEditBagOverrideId||''):null;var __pc=pumpContainerInfo(__dbp,x);if(__bagp){setValSafe('careLinkedBagId',__bagp.id||'');}setValSafe('cContainerId',(__pc&&__pc.containerId)||((x.extra&&x.extra.containerId)||''));if(typeof mcRenderPumpChips==='function')mcRenderPumpChips();setValSafe('cPumpSide',(x.extra&&x.extra.side)||'Cả hai');setValSafe('cStorage',(__bagp&&__bagp.storage)||x.storage||'');setValSafe('cStatus',x.status||'Đang bảo quản');setValSafe('cExpireDate',(__bagp&&(__bagp.expireDateTime||__bagp.expireDate))||(x.extra&&x.extra.expireDate)||'');setValSafe('cAmount',(__bagp&&__bagp.amount)||x.amount||'');if(typeof syncPumpUI==='function')syncPumpUI();window.__pumpEditBagOverrideId=''}if(inputType==='diaper'){setValSafe('cAmount',x.amount||1);selectDiaperType((x.extra&&x.extra.diaperType)||legacyPeePoopToDiaperType(originalType)||'wet');diaperSetAmount(x.amount||1)}if(originalType==='weaning'){
   var w=x.extra||{};
-  setValSafe('cWeanDish',w.dish||'');setValSafe('cWeanMeal',w.meal||'Sáng');
+  setValSafe('cWeanDish',w.dish||'');setValSafe('cWeanMeal',w.meal||'Sáng');setValSafe('cWeanIngredients',Array.isArray(w.ingredients)?w.ingredients.join(', '):'');setValSafe('cWeanRecipeId',w.recipeId||'');setValSafe('cWeanPlanId',w.menuPlanId||'');
   setValSafe('cWeanMethod',w.method||'Truyền thống');
   setValSafe('cWeanIngredients',Array.isArray(w.ingredients)?w.ingredients.join(', '):(w.ingredients||''));
   setValSafe('cWeanPrepared',w.prepared!=null?w.prepared:(x.amount||0));
@@ -4369,7 +4371,7 @@ function loadPushConfig(){
 function savePushConfig(cfg){
   localStorage.setItem(PUSH_CFG_KEY,JSON.stringify(cfg||loadPushConfig()));
 }
-// V17.22.76: keep a bounded, redacted diagnostic journal on this device.
+// V17.22.77: keep a bounded, redacted diagnostic journal on this device.
 // Do not store subscriptions, tokens, endpoint, VAPID keys, or raw HTTP response bodies.
 var PUSH_DIAG_KEY='meYeuBePushDiagnostics_v1764';
 function pushSafeLogText(message){
@@ -4403,7 +4405,7 @@ function pushLog(message,type){
 async function copyPushDiagnostics(){
   var entries=pushDiagnosticEntries();
   if(!entries.length){pushLog('Chưa có nhật ký để sao chép.','info');return}
-  var txt='MeYeuBe Push Diagnostics V17.22.76\n'+entries.map(function(e){return '['+e.time+'] ['+e.level+'] '+e.message}).join('\n');
+  var txt='MeYeuBe Push Diagnostics V17.22.77\n'+entries.map(function(e){return '['+e.time+'] ['+e.level+'] '+e.message}).join('\n');
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(txt);
     else{
@@ -11193,14 +11195,14 @@ function fillCareEditForm(i){
   if(inputType==='diaper'){setValSafe('cAmount',x.amount||1);selectDiaperType((x.extra&&x.extra.diaperType)||legacyPeePoopToDiaperType(originalType)||'wet');diaperSetAmount(x.amount||1)}
   if(originalType==='weaning'){
   var w=x.extra||{};
-  setValSafe('cWeanDish',w.dish||'');setValSafe('cWeanMeal',w.meal||'Sáng');
+  setValSafe('cWeanDish',w.dish||'');setValSafe('cWeanMeal',w.meal||'Sáng');setValSafe('cWeanIngredients',Array.isArray(w.ingredients)?w.ingredients.join(', '):'');setValSafe('cWeanRecipeId',w.recipeId||'');setValSafe('cWeanPlanId',w.menuPlanId||'');
   setValSafe('cWeanMethod',w.method||'Truyền thống');
   var prepared=w.prepared!=null?Number(w.prepared):Number(x.amount||0);
   var discarded=w.discarded!=null?Number(w.discarded):Math.max(0,prepared-Number(x.amount||0));
   setValSafe('cWeanPrepared',String(prepared||0));setValSafe('cWeanDiscarded',String(discarded));
   setValSafe('cWeanUnit',x.unit||'g');
   setValSafe('cWeanReaction',w.reaction||'Bình thường');setValSafe('cWeanSymptoms',w.symptoms||'');
-  var optional=byId('weanOptional');if(optional)optional.open=!!(w.symptoms||w.reaction&&w.reaction!=='Bình thường'||w.method&&w.method!=='Truyền thống');
+  var optional=byId('weanOptional');if(optional)optional.open=!!((w.ingredients&&w.ingredients.length)||w.symptoms||w.reaction&&w.reaction!=='Bình thường'||w.method&&w.method!=='Truyền thống');
   updateWeaningPreview();
 }if(originalType==='medicine'){setValSafe('cMedicineName',(x.extra&&x.extra.name)||'');setValSafe('cMedicineDose',x.amount||'');setValSafe('cMedicineUnit',x.unit||'')}
   if(originalType==='temperature'){setValSafe('cTemperature',x.amount||'');setValSafe('cTemperatureSite',(x.extra&&x.extra.site)||'Nách')}

@@ -1,0 +1,4 @@
+MEYEUBE V17.22.77 - WEANING MENU & FOOD LIBRARY
+KHÔNG CÓ SQL MIGRATION MỚI.
+Tái sử dụng app_settings.extra, care_event.extra và packingLists. Cần các migration hiện hữu của V17.22.76, đặc biệt ghi nhận ăn dặm V17.22.68. Nếu đã deploy và ghi nhận ăn dặm thành công, không chạy lại SQL.
+Nếu thiếu bản V17.22.68, tham khảo MeYeuBe-V17.22.68-Weaning-Care-Write-Migration.txt trong ZIP. Sao lưu dữ liệu trước khi áp dụng migration còn thiếu. Không xóa hoặc reset dữ liệu.

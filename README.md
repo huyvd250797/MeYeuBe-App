@@ -1,3 +1,7 @@
+# MeYeuBe V17.22.77 — Weaning Menu & Food Library
+
+Thực đơn ăn dặm, thư viện thực phẩm và món ăn, tích hợp ghi nhận và Chuẩn bị đồ. Không có migration SQL mới; yêu cầu migration ghi nhận ăn dặm V17.22.68 đã áp dụng. Xem `RELEASE_NOTES_V17.22.77.md`.
+
 # MeYeuBe V17.22.76 — Dashboard Layout Studio & Smooth Reorder
 
 Hạn mặc định mẻ hút mới ngăn mát 72 giờ; cân đối khoảng cách dashboard, cấu hình bố cục dạng nháp có xem trước, kéo thả với animation thế chỗ. Không cần SQL migration. Xem `RELEASE_NOTES_V17.22.76.md`.
