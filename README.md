@@ -1,3 +1,7 @@
+# MeYeuBe V17.22.79 — Development Milestone Integration
+
+Vào Thêm → Hành trình lớn khôn hoặc Sổ sức khỏe → Theo dõi phát triển. Thư viện 93 kỹ năng chọn lọc ở 12 mốc CDC và 8 hoạt động; lưu quan sát vào bảng milestones hiện có. Nhắc xem lại trong app, không có push mới. Xem RELEASE_NOTES_V17.22.79.md. Không cần migration mới.
+
 # MeYeuBe V17.22.78 — Weaning 30-Day Starter Menu
 
 Bộ 30 món tham khảo đã hiệu chỉnh và mẫu 30 ngày linh hoạt. Vào Thêm → Thực đơn ăn dặm → Món ăn hoặc Thực đơn. Không cần migration SQL mới. Xem RELEASE_NOTES_V17.22.78.md.

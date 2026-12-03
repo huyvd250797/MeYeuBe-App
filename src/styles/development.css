@@ -1,0 +1,40 @@
+
+/* Development studio — shared theme variables, responsive layout, viewport-safe overlay. */
+#devMilestoneRoot,#devMilestoneOverlay,.dmStats{--dm-line:var(--border,#8892a34d);--dm-soft:var(--surface2,#8892a31a);--dm-accent:var(--brand,#e88da8);color:var(--text,inherit)}
+#devMilestoneRoot{display:grid;gap:12px;padding-bottom:12px}
+#devMilestoneRoot button,#devMilestoneOverlay button{font-size:14px!important;min-height:44px!important;box-shadow:none!important;margin:0!important}
+#devMilestoneRoot h2,#devMilestoneOverlay h2{font-size:20px;line-height:1.3;margin:4px 0}
+#devMilestoneRoot h3,#devMilestoneOverlay h3{font-size:16px;margin:0 0 8px}
+.dmHero{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--dm-line);border-radius:18px;padding:16px}
+.dmHero small,.dmMuted,.dmDisclaimer,.dmPanel small,.dmSkill small,.dmHistory small{color:var(--muted);font-size:12px;line-height:1.5}
+.dmHero p{margin:4px 0;color:var(--muted)}.dmHeroIcon{font-size:40px}
+.dmTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#devMilestoneRoot .dmTabs button{background:var(--dm-soft)!important;border:1px solid var(--dm-line)!important;color:var(--text)!important;padding:8px 3px!important;font-size:12px!important}
+#devMilestoneRoot .dmTabs button[aria-pressed=true]{background:var(--dm-accent)!important;color:var(--ds-on-brand,#261820)!important}
+.dmStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.dmStats>div{background:var(--dm-soft);border:1px solid var(--dm-line);border-radius:12px;padding:10px 5px;text-align:center}
+.dmStats b{display:block;font-size:23px;line-height:1.2}.dmStats small{font-size:11px;color:var(--muted)}
+.dmPanel{background:var(--card);border:1px solid var(--dm-line);border-radius:14px;padding:14px;min-width:0}
+.dmPanel p{margin:6px 0 10px;line-height:1.5}
+.dmGroupLine{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--dm-line);font-size:14px}
+.dmFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dmFilters label:last-child:nth-child(3){grid-column:1/-1}
+#devMilestoneRoot .dmSkill{display:flex;align-items:center;gap:10px;width:100%!important;text-align:left;background:var(--card)!important;color:var(--text)!important;border:1px solid var(--dm-line)!important;border-radius:14px!important;padding:12px 10px!important}
+.dmIcon{display:grid;place-items:center;flex:none;width:38px;height:38px;font-size:23px;background:var(--dm-soft);border-radius:10px}
+.dmSkillText{flex:1;min-width:0;display:grid;gap:4px}.dmSkillText b{font-size:14px;overflow-wrap:anywhere}.dmState{font-size:11px;text-align:right;max-width:84px;color:var(--muted)}
+.dmState.done{color:#2ca66b}.dmState.learning{color:#c38a19}.dmState.concern{color:#dc5269}
+.dmHistory{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--dm-line)}
+.dmHistory b{font-size:14px}.dmHistory small{grid-column:1}.dmHistory button{grid-column:2;grid-row:1/3;align-self:center}
+#devLegacyTimeline[hidden]{display:none!important}
+#devMilestoneOverlay{display:none;position:fixed;inset:0;z-index:2147482000;background:var(--card,#131b28)}
+#devMilestoneOverlay.show{display:flex;top:var(--myb-view-top,0px);bottom:auto;height:var(--myb-visible-height,100dvh);justify-content:center;overscroll-behavior:contain}
+.dmSheet{width:min(100%,760px);height:100%;min-height:0;display:flex;flex-direction:column;background:var(--card,#131b28)}
+.dmSheet header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;border-bottom:1px solid var(--dm-line);flex:none}
+.dmSheet header .dmClose{width:44px!important;min-width:44px!important}
+.dmBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.dmBody>*{flex-shrink:0}.dmBody label{margin:0!important}.dmBody input,.dmBody select,.dmBody textarea{font-size:16px!important;max-width:100%;width:100%;margin-top:5px!important}
+.dmSheet footer{flex:none;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--dm-line)}
+.dmSheet footer button{flex:1}.dmSheet .dmPrimary{background:var(--dm-accent)!important;color:var(--ds-on-brand,#261820)!important}
+html:has(#devMilestoneOverlay.show) .bottomNav{visibility:hidden!important;pointer-events:none!important}
+.dmDisclaimer a,.dmPanel a{color:var(--dm-accent);overflow-wrap:anywhere}
+@media(max-width:360px){.dmTabs{grid-template-columns:repeat(2,1fr)}.dmFilters{grid-template-columns:1fr}}

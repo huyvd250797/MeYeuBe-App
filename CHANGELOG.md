@@ -1,3 +1,8 @@
+## V17.22.79 — Development Milestone Integration (2026-12-03)
+- Thư viện chọn lọc 93 kỹ năng, 12 mốc, 5 nhóm; 8 hoạt động.
+- Hành trình lớn khôn: tổng quan, kỹ năng, lịch sử quan sát và hoạt động; liên kết bản ghi milestones hiện có.
+- Ghi nhận nhiều lần, ảnh, ngày/giờ, nhắc xem lại trong app; card Dashboard và đường dẫn Sổ sức khỏe.
+
 ## V17.22.78 — Weaning 30-Day Starter Menu (2026-12-02)
 
 - Thêm bộ công thức theo ảnh và lịch 30 ngày linh hoạt, xác nhận trước khi lưu.

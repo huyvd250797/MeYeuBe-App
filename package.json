@@ -1,7 +1,7 @@
 {
   "name": "me-yeu-be",
-  "version": "17.22.78",
-  "description": "MeYeuBe — Weaning 30-Day Starter Menu",
+  "version": "17.22.79",
+  "description": "MeYeuBe — Development Milestone Integration",
   "main": "app.js",
   "directories": {
     "doc": "docs"
