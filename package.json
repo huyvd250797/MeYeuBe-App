@@ -1,7 +1,7 @@
 {
   "name": "me-yeu-be",
-  "version": "17.22.79",
-  "description": "MeYeuBe — Development Milestone Integration",
+  "version": "17.22.80",
+  "description": "MeYeuBe — Milestone Dashboard Compact View",
   "main": "app.js",
   "directories": {
     "doc": "docs"

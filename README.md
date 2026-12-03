@@ -1,3 +1,7 @@
+# MeYeuBe V17.22.80 — Milestone Dashboard Compact View
+
+Dashboard Hành trình lớn khôn chỉ hiển thị cột mốc gần nhất; thống kê kỹ năng giữ trong Xem tất cả. Không cần SQL migration. Xem RELEASE_NOTES_V17.22.80.md.
+
 # MeYeuBe V17.22.79 — Development Milestone Integration
 
 Vào Thêm → Hành trình lớn khôn hoặc Sổ sức khỏe → Theo dõi phát triển. Thư viện 93 kỹ năng chọn lọc ở 12 mốc CDC và 8 hoạt động; lưu quan sát vào bảng milestones hiện có. Nhắc xem lại trong app, không có push mới. Xem RELEASE_NOTES_V17.22.79.md. Không cần migration mới.

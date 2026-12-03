@@ -1,3 +1,7 @@
+## V17.22.80 — Milestone Dashboard Compact View (2026-12-03)
+- Bỏ thống kê kỹ năng, dòng hồ sơ và nhắc xem lại khỏi card Dashboard. Giữ cột mốc gần nhất, liên kết chi tiết và Xem tất cả.
+- Không thay đổi dữ liệu hay module Hành trình lớn khôn.
+
 ## V17.22.79 — Development Milestone Integration (2026-12-03)
 - Thư viện chọn lọc 93 kỹ năng, 12 mốc, 5 nhóm; 8 hoạt động.
 - Hành trình lớn khôn: tổng quan, kỹ năng, lịch sử quan sát và hoạt động; liên kết bản ghi milestones hiện có.
