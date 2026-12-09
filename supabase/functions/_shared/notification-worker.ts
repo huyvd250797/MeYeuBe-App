@@ -16,12 +16,13 @@ export function classifyPushResult(status:number){
  if(status===401||status===403)return {code:'PUSH_AUTH_REJECTED',message:'Dịch vụ Push từ chối xác thực. Kiểm tra cặp khóa VAPID trên Supabase.',recovery:'check_vapid'};
  if(status===429)return {code:'PUSH_RATE_LIMITED',message:'Dịch vụ Push đang giới hạn tần suất gửi.',recovery:'retry_later'};
  if(status===408||status===504)return {code:'PUSH_TIMEOUT',message:'Dịch vụ Push phản hồi quá chậm.',recovery:'retry_later'};
+ if(status===499)return {code:'CANCELLED_STALE',message:'Cảnh báo không còn phù hợp trước khi gửi.',recovery:'none'};
  if(status===400||status===413)return {code:'PUSH_PAYLOAD_REJECTED',message:'Dịch vụ Push từ chối yêu cầu hoặc nội dung thông báo.',recovery:'check_server'};
  if(status>=500&&status<600)return {code:'PUSH_SERVICE_UNAVAILABLE',message:'Dịch vụ Push tạm thời gặp lỗi.',recovery:'retry_later'};
  if(status===0)return {code:'PUSH_NETWORK_ERROR',message:'Không kết nối được tới dịch vụ Push hoặc yêu cầu đã hết thời gian chờ.',recovery:'check_server'};
  return {code:'PUSH_HTTP_'+String(status),message:'Dịch vụ Push trả về lỗi HTTP '+String(status)+'.',recovery:'check_server'};
 }
-export async function send(sub:any,a:any,detail?:any){
+export async function send(sub:any,a:any,detail?:any,sync?:string){
  if(!R.accepted(sub.alert_types,a.rule_id)){
   if(detail)Object.assign(detail,{code:'FILTERED',message:'Thiết bị đã tắt loại cảnh báo này.',status:0,recovery:'none'});
   return 'filtered';
@@ -32,6 +33,13 @@ export async function send(sub:any,a:any,detail?:any){
   const duplicate=['sent','sending','pending','failed'].includes(reason);
   if(detail)Object.assign(detail,{code:duplicate?'ALREADY_PROCESSED':'CLAIM_'+reason.toUpperCase(),message:duplicate?'Thông báo đã gửi/đang xử lý trong cùng khung phút. Hãy đợi sang phút tiếp theo.':reason==='expired'?'Thông báo đã hết hạn.':'Không thể gửi do thiết bị hoặc lượt gửi không còn hợp lệ.',status:0,recovery:duplicate?'retry_next_minute':'none'});
   return 'skipped';
+ }
+ // A fresh authoritative read after claim narrows the edit/delete/new-feed race.
+ if(sync&&a.rule_id!=='test'){
+  let fresh:any;try{fresh=await rpc('myb_notification_source_v1660',{p_sync_id:sync});if(!fresh?.ok)throw Error('SOURCE_NOT_FOUND')}catch(e){await rpc('myb_notification_ack_v1660',{p_subscription_id:sub.id,p_event_key:a.event_key,p_token:claim.token,p_status:503});return 'failed'}
+  const current=R.evaluate(fresh,Date.now(),{push:true}).find((x:any)=>x.event_key===a.event_key);
+  if(!current){await rpc('myb_notification_ack_v1660',{p_subscription_id:sub.id,p_event_key:a.event_key,p_token:claim.token,p_status:499});return 'skipped'}
+  a=current;
  }
  let code=201;
  try{
@@ -45,13 +53,13 @@ export async function send(sub:any,a:any,detail?:any){
  if(code<200||code>=300)console.warn('MYB_PUSH_DELIVERY',classification.code,'HTTP',code);
  return code>=200&&code<300?'sent':code===404||code===410?'expired':'failed';
 }
-export async function run(){const start=Date.now(),lease=await rpc('myb_notification_run_v1660',{p_action:'begin'});if(!lease.ok)return {ok:true,busy:true};const tally:any={sent:0,failed:0,expired:0,skipped:0,filtered:0,checked:0,partial:false};const args=(action:string,summary:any,sync?:string)=>({p_action:action,p_token:lease.token,p_summary:summary,p_sync_id:sync||null});try{
+export async function run(){const policy=await rpc('myb_notification_policy_v1781',{}).catch(()=>{throw Error('NOTIFICATION_MIGRATION_REQUIRED')});if(!policy?.ok||policy.version!==R.version)throw Error('NOTIFICATION_MIGRATION_REQUIRED');const start=Date.now(),lease=await rpc('myb_notification_run_v1660',{p_action:'begin'});if(!lease.ok)return {ok:true,busy:true};const tally:any={sent:0,failed:0,expired:0,skipped:0,filtered:0,checked:0,partial:false,engineVersion:R.version};const args=(action:string,summary:any,sync?:string)=>({p_action:action,p_token:lease.token,p_summary:summary,p_sync_id:sync||null});try{
  const families=await rpc('myb_notification_families_v1660',{p_cursor:lease.cursor});
- outer:for(const f of families){let after='',count:any={sent:0,failed:0,expired:0,skipped:0,filtered:0};while(true){if(Date.now()-start>40000){tally.partial=true;break outer}const subs=await subscriptions(f.sync_id,after);if(!subs.length)break;
+ outer:for(const f of families){let after='',count:any={sent:0,failed:0,expired:0,skipped:0,filtered:0,engineVersion:R.version};while(true){if(Date.now()-start>40000){tally.partial=true;break outer}const subs=await subscriptions(f.sync_id,after);if(!subs.length)break;
  for(const sub of subs){if(Date.now()-start>40000||tally.sent+tally.failed+tally.expired>=80){tally.partial=true;break outer}
  // Re-read native data per device: completed/cancelled/edited rules stop pending retries.
  const source=await rpc('myb_notification_source_v1660',{p_sync_id:f.sync_id});if(!source?.ok)throw Error('SOURCE_NOT_FOUND');
- const alerts=R.evaluate(source,Date.now(),{push:true});for(const a of alerts){if(Date.now()-start>40000||tally.sent+tally.failed+tally.expired>=80){tally.partial=true;break outer}const result=await send(sub,a);tally[result]++;count[result]++}}
+ const alerts=R.evaluate(source,Date.now(),{push:true});for(const a of alerts){if(Date.now()-start>40000||tally.sent+tally.failed+tally.expired>=80){tally.partial=true;break outer}const result=await send(sub,a,undefined,f.sync_id);tally[result]++;count[result]++}}
  if(subs.length<200)break;after=subs[subs.length-1].id;
  }await rpc('myb_notification_run_v1660',args('checkpoint',count,f.sync_id));tally.checked++;
  }await rpc('myb_notification_run_v1660',args('finish',tally));return {ok:true,...tally};
@@ -69,12 +77,12 @@ export async function deliveryDiagnostics(body:any){
  if(!check.ok)throw Error('SUBSCRIPTIONS_'+check.status);
  const subs=await check.json();
  if(!subs.length)return json({ok:true,found:false,deliveries:[],message:'DEVICE_SUBSCRIPTION_NOT_FOUND'});
- const d=new URLSearchParams({select:'updated_at,status_code,state,attempts',subscription_id:'eq.'+subs[0].id,order:'updated_at.desc',limit:'20'});
+ const d=new URLSearchParams({select:'updated_at,status_code,state,attempts,event_key,expires_at',subscription_id:'eq.'+subs[0].id,order:'updated_at.desc',limit:'20'});
  const res=await fetch(base+'/rest/v1/myb_notification_deliveries_v1660?'+d,{headers,signal:AbortSignal.timeout(8000)});
  if(!res.ok)throw Error('DATABASE_'+res.status);
  const rows=await res.json();
- return json({ok:true,found:true,deliveries:(rows||[]).map((x:any)=>({time:x.updated_at,status:Number(x.status_code)||0,state:String(x.state||'unknown'),attempts:Number(x.attempts)||0})),
-  notice:'PUSH_SERVICE_ACCEPTANCE_ONLY'});
+ return json({ok:true,found:true,deliveries:(rows||[]).map((x:any)=>({time:x.updated_at,status:Number(x.status_code)||0,state:String(x.state||'unknown'),attempts:Number(x.attempts)||0,rule: String(x.event_key||'').split(':')[0],expiresAt:x.expires_at})),
+  engineVersion:R.version,notice:'PUSH_SERVICE_ACCEPTANCE_ONLY'});
 }
 export async function test(body:any){
  if(body.mode!=='test')return json({ok:false,error:'AUTOMATIC_ALERTS_RUN_ON_SERVER'},409);

@@ -1,5 +1,5 @@
-/* V17.22.80: Selectable Featured Care Dashboard, atomic app-shell install and offline fallback. */
-const BUILD='17.22.80';
+/* V17.22.81: Selectable Featured Care Dashboard, atomic app-shell install and offline fallback. */
+const BUILD='17.22.81';
 const CACHE_NAME='meyeube-v'+BUILD;
 const ASSETS=[
   './src/styles/splash-all-v47.css',

@@ -1,4 +1,4 @@
-var APP_VERSION="17.22.80";
+var APP_VERSION="17.22.81";
 var KEY='meYeuBePWA_v4';
 function localDateISO(date){
   var d=date||new Date();
@@ -894,7 +894,7 @@ function syncCareNoteCount(){
   out.textContent=String((note.value||'').length)+'/200';
 }
 
-/* V17.22.80: served − discarded = actually consumed; one unit per meal. */
+/* V17.22.81: served − discarded = actually consumed; one unit per meal. */
 function weanAmountValue(id){var el=byId(id);return el&&el.value!==''?Number(el.value):NaN}
 function weanSetPrepared(amount){var n=Math.max(0,Math.min(9999,Number(amount)||0));setValSafe('cWeanPrepared',String(n));updateWeaningPreview()}
 function weanStepPrepared(delta){var n=weanAmountValue('cWeanPrepared');weanSetPrepared(Math.max(0,(Number.isFinite(n)?n:0)+Number(delta||0)))}
@@ -1013,7 +1013,7 @@ function renderCareDynamicFields(type,db){
   else if(type==='spitup') box.innerHTML='<div class="row3"><div><label>Mức độ *</label><select id="cSpitupLevel"><option value="Ít">Ít</option><option value="Vừa">Vừa</option><option value="Nhiều">Nhiều</option></select></div><div><label>Sau bú (phút)</label><input id="cSpitupAfter" type="number" min="0" step="1" placeholder="Ví dụ: 15"></div><div><label>Dạng</label><select id="cSpitupType"><option value="Trớ">Trớ</option><option value="Nôn">Nôn</option></select></div></div>';
   ['cTimeFrom','cTimeTo','cDate','cEndDate'].forEach(function(id){var el=byId(id);if(el&&!el.__careSync){el.addEventListener('change',function(){syncCareDurationPreview();if((window.__careSelectedType||'')==='pump'){pumpApplyDefaultFridge72(true);syncPumpUI();}});el.__careSync=true}});syncCareDurationPreview();
 }
-/* V17.22.80 · Local timer for an unfinished weaning session. Does not write an
+/* V17.22.81 · Local timer for an unfinished weaning session. Does not write an
    incomplete care event to Cloud; saving remains an explicit action. */
 var WEAN_TIMER_KEY='meYeuBeWeaningTimer_v1';
 function weaningTimerTarget(){try{return mybDataClient.target(loadCloudConfig())}catch(e){return ''}}
@@ -1061,7 +1061,7 @@ function resetCareForm(){setValSafe('careEditIndex','');setValSafe('careLinkedBa
 function minutesBetweenTimes(f,t){if(!f||!t)return 0;var a=f.split(':').map(Number),b=t.split(':').map(Number);var m1=a[0]*60+a[1],m2=b[0]*60+b[1];if(m2<m1)m2+=1440;return Math.max(0,m2-m1)}
 function fmtMinutes(min){min=Math.round(min||0);var h=Math.floor(min/60),m=min%60;return h? h+'h'+String(m).padStart(2,'0') : m+' phút'}
 function newCareId(prefix){return (prefix||'CE')+'_'+Date.now()+'_'+Math.random().toString(16).slice(2,7)}
-/* V17.22.80 — Unified bottle capacity warning for the pump form and server rejection. */
+/* V17.22.81 — Unified bottle capacity warning for the pump form and server rejection. */
 function mybPumpCapacityMessage(container, amount){
   if(!container||container.kind!=='binh')return '';
   var stored=(container.capacity!==undefined&&container.capacity!==null)?container.capacity:container.capacityMl;
@@ -2586,18 +2586,9 @@ function saveFeedDonePopup(){
   save(db);saveCareTimer(null);closeFeedDonePopup();try{render()}catch(e){}showToast('Đã lưu cữ bú thành công','success');
 }
 function editLatestActiveSleepFromDashboard(){var db=load(),latest=null,latestIdx=-1;for(var i=0;i<(db.careEvents||[]).length;i++){var x=db.careEvents[i];if(!x||x.type!=='sleep'||x.timeTo)continue;if(!latest||String((x.startDate||x.date||'')+(x.timeFrom||'')).localeCompare(String((latest.startDate||latest.date||'')+(latest.timeFrom||'')))>0){latest=x;latestIdx=i}}if(latestIdx<0){showToast('Không có giấc ngủ đang diễn ra','warn');return}editCareEvent(latestIdx)}
-function nextFeedText(db){var latest=latestCareEventByType(db,'feed');if(!latest)return '';var cfg=getDashboardConfig(db),hours=Number(cfg.nextFeedHours);if(!isFinite(hours)||hours<=0)hours=2.5;var next=addMinutesToDateTime(latest.startDate||latest.date,latest.timeFrom,Math.round(hours*60));return next?formatDateTimeLine(next.date,next.time):''}
-/* V12.0 · Dòng "Cữ bú tiếp theo" 1 dòng trong Hero: giờ dự đoán + đếm ngược + màu mức khẩn */
-function nextFeedInfo(db){
-  var latest=latestCareEventByType(db,'feed');if(!latest)return null;
-  var cfg=getDashboardConfig(db),hours=Number(cfg.nextFeedHours);if(!isFinite(hours)||hours<=0)hours=2.5;
-  var next=addMinutesToDateTime(latest.startDate||latest.date,latest.timeFrom,Math.round(hours*60));
-  if(!next)return null;
-  var target=new Date(next.date+'T'+next.time+':00');if(isNaN(target.getTime()))return null;
-  var remainMin=Math.round((target.getTime()-Date.now())/60000);
-  var level=remainMin<0?'over':(remainMin<30?'soon':'ok');
-  return {time:next.time,date:next.date,remainMin:remainMin,level:level};
-}
+function sharedFeedSchedule(db,cfg){return MybNotificationRules.feedSchedule(Object.assign({},db,{settings:Object.assign({},db.settings,{dashboardConfig:cfg||getDashboardConfig(db)})}));}
+function nextFeedText(db){var info=nextFeedInfo(db);return info?formatDateTimeLine(info.date,info.time):''}
+function nextFeedInfo(db){var f=sharedFeedSchedule(db);if(!f)return null;var parts=MybNotificationRules.localLabel(f.next,f.offset).split(' '),remainMin=Math.round((f.next-Date.now())/60000);return {date:parts[0],time:parts[1],remainMin:remainMin,level:remainMin<0?'over':remainMin<30?'soon':'ok'};}
 function fmtRemainVerbose(min){
   var neg=min<0,a=Math.abs(min),h=Math.floor(a/60),m=a%60;function p(n){return (n<10?'0':'')+n;}
   var txt=(h>0?p(h)+' giờ ':'')+p(m)+' phút';
@@ -2794,6 +2785,7 @@ function defaultSmartAlertConfig(){
 function normalizeSmartAlertConfig(value){
   var base=defaultSmartAlertConfig(),v=value&&typeof value==='object'?value:{};
   base.enabled=v.enabled!==false;
+  var offset=Number(v.timezoneOffsetMinutes);base.timezoneOffsetMinutes=v.timezoneOffsetMinutes!=null&&v.timezoneOffsetMinutes!==''&&Number.isFinite(offset)?Math.max(-840,Math.min(840,Math.round(offset))):420;
   var src=v.rules&&typeof v.rules==='object'?v.rules:{};
   Object.keys(base.rules).forEach(function(id){
     if(src[id]&&typeof src[id]==='object')base.rules[id]=Object.assign({},base.rules[id],src[id]);
@@ -2866,23 +2858,11 @@ function evaluateSmartAlerts(db){
     }
   }
 
-  var feedRule=smart.rules.feedOverdue;
-  if(feedRule&&feedRule.enabled!==false){
-    var latestFeed=latestCareEventByType(db,'feed');
-    var grace=Number(feedRule.graceMinutes);
-    if(latestFeed&&isFinite(grace)&&grace>=0){
-      // V15.0.74: Smart Alert theo đúng số phút đã cấu hình sau cữ bú gần nhất.
-      // Ví dụ: bé bú 08:00, cấu hình 15 phút => 08:15 báo, kể cả khi app đã đóng qua Edge Cron.
-      var due=addMinutesToDateTime(latestFeed.startDate||latestFeed.date,latestFeed.timeFrom,Math.round(grace));
-      var overdue=due?minutesSince(due.date,due.time):null;
-      if(overdue!==null&&overdue>=0){
-        add('feedOverdue','Đã đến giờ nhắc cữ bú',
-          'Cữ bú gần nhất lúc '+(latestFeed.timeFrom||'--')+', ngưỡng nhắc sau '+grace+' phút.',
-          'Ghi nhận bú',"openSmartAlertCareForm('feed')",
-          'feedOverdue:'+(latestFeed.id||latestFeed.createdAt||((latestFeed.startDate||latestFeed.date||'')+'T'+(latestFeed.timeFrom||'')))+':'+grace,
-          'feed',latestFeed.startDate||latestFeed.date||todayStr);
-      }
-    }
+  var schedule=sharedFeedSchedule(db,cfg);
+  if(schedule&&schedule.enabled&&Date.now()>=schedule.due){
+    var latestFeed=schedule.event;
+    add('feedOverdue','Đã đến giờ nhắc cữ bú','Cữ bú tiếp theo '+MybNotificationRules.localLabel(schedule.next,schedule.offset)+', quá '+schedule.grace+' phút theo cấu hình.',
+      'Ghi nhận bú',"openSmartAlertCareForm('feed')",'feedOverdue:'+(latestFeed.id||latestFeed.createdAt||'')+':'+schedule.due,'feed',latestFeed.startDate||latestFeed.date||todayStr);
   }
 
   var sleepRule=smart.rules.sleepTooLong;
@@ -3020,12 +3000,13 @@ function renderDashboardConfig(){
     smartBox.innerHTML=SMART_ALERT_RULE_DEFS.map(function(def){
       var r=smartCfg.rules[def.id]||{},extra='';
       if(def.id==='temperatureHigh')extra='<div><label>Ngưỡng (°C)</label><input class="sarValue" data-field="threshold" type="number" min="35" max="45" step="0.1" value="'+esc(r.threshold)+'"></div>';
-      if(def.id==='feedOverdue')extra='<div><label>Nhắc sau (phút)</label><input class="sarValue" data-field="graceMinutes" type="number" min="0" max="240" step="5" value="'+esc(r.graceMinutes)+'"></div>';
+      if(def.id==='feedOverdue')extra='<div><label>Nhắc sau khi quá giờ (phút)</label><input class="sarValue" data-field="graceMinutes" type="number" min="0" max="240" step="5" value="'+esc(r.graceMinutes)+'"></div>';
       if(def.id==='sleepTooLong')extra='<div><label>Tối đa (giờ)</label><input class="sarValue" data-field="maxHours" type="number" min="0.5" max="24" step="0.5" value="'+esc(r.maxHours)+'"></div>';
       if(def.id==='milkExpiring')extra='<div><label>Trước hạn (giờ)</label><input class="sarValue" data-field="beforeHours" type="number" min="1" max="168" step="1" value="'+esc(r.beforeHours)+'"></div>';
       if(def.id==='appointmentSoon')extra='<div><label>Trước lịch (giờ)</label><input class="sarValue" data-field="beforeHours" type="number" min="0" max="168" step="1" value="'+esc(r.beforeHours)+'"></div>';
       return '<div class="smartAlertRuleRow" data-rule-id="'+esc(def.id)+'"><label class="smartAlertRuleName"><input type="checkbox" '+(r.enabled!==false?'checked':'')+'> '+esc(def.icon+' '+def.label)+'</label><div><label>Mức độ</label><select class="sarSeverity">'+severityOptions(r.severity)+'</select></div>'+extra+'</div>';
-    }).join('');
+    }).join('')+'<div id="notificationFeedPreview" class="notice" role="status"></div>';
+    if(window.mybNotifications)mybNotifications.preview();
   }
 
   var goalsBox=byId('cfgCareGoalsList');
@@ -4371,7 +4352,7 @@ function loadPushConfig(){
 function savePushConfig(cfg){
   localStorage.setItem(PUSH_CFG_KEY,JSON.stringify(cfg||loadPushConfig()));
 }
-// V17.22.80: keep a bounded, redacted diagnostic journal on this device.
+// V17.22.81: keep a bounded, redacted diagnostic journal on this device.
 // Do not store subscriptions, tokens, endpoint, VAPID keys, or raw HTTP response bodies.
 var PUSH_DIAG_KEY='meYeuBePushDiagnostics_v1764';
 function pushSafeLogText(message){
@@ -4405,7 +4386,7 @@ function pushLog(message,type){
 async function copyPushDiagnostics(){
   var entries=pushDiagnosticEntries();
   if(!entries.length){pushLog('Chưa có nhật ký để sao chép.','info');return}
-  var txt='MeYeuBe Push Diagnostics V17.22.80\n'+entries.map(function(e){return '['+e.time+'] ['+e.level+'] '+e.message}).join('\n');
+  var txt='MeYeuBe Push Diagnostics V17.22.81\n'+entries.map(function(e){return '['+e.time+'] ['+e.level+'] '+e.message}).join('\n');
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(txt);
     else{
@@ -4733,6 +4714,7 @@ async function fetchPushServerDiagnostics(){
     var result=await pushInvokeFunction({mode:'diagnostics',sync_id:cloud.syncId,target_endpoint:cfg.endpoint});
     if(result.found===false){pushLog('Server không tìm thấy subscription này. Hãy đăng ký lại Push.','warn');return}
     var items=Array.isArray(result.deliveries)?result.deliveries:[];
+    pushLog('Engine '+(result.engineVersion||'chưa xác định (cần cập nhật Edge)'),'info');
     pushLog('Đã đọc '+items.length+' lượt gửi gần đây của thiết bị từ Supabase. Chỉ là trạng thái server, chưa xác nhận iPhone hiển thị.','');
     if(!items.length){pushLog('Server chưa lưu lượt gửi nào cho subscription hiện tại.','info');return}
     items.slice(0,12).reverse().forEach(function(item){
@@ -4741,7 +4723,7 @@ async function fetchPushServerDiagnostics(){
       var code=status===0&&['pending','sending'].includes(state)?'Chờ gửi hoặc đang xử lý'
         :status===0&&state==='expired'?'Quá hạn trước khi gửi'
         :pushDiagnosis({code:status===404||status===410?'SUBSCRIPTION_EXPIRED':status===401||status===403?'PUSH_AUTH_REJECTED':status===429?'PUSH_RATE_LIMITED':status>=200&&status<300?'PUSH_ACCEPTED':status===0?'PUSH_NETWORK_ERROR':'PUSH_HTTP_'+status,status:status});
-      pushLog('Server '+timestamp+' · '+state+' · thử '+(Number(item.attempts)||0)+' · '+code,'');
+      pushLog('Server '+timestamp+' · '+(item.rule||'Cảnh báo')+' · '+(status===499?'Đã hủy':state)+' · thử '+(Number(item.attempts)||0)+' · '+code,'');
     });
   }catch(e){pushLog('Không đọc được lịch sử server: '+(e.message||'UNKNOWN'),'error')}
 }

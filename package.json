@@ -1,7 +1,7 @@
 {
   "name": "me-yeu-be",
-  "version": "17.22.80",
-  "description": "MeYeuBe — Milestone Dashboard Compact View",
+  "version": "17.22.81",
+  "description": "MeYeuBe — Smart Notification Engine & Push Reliability",
   "main": "app.js",
   "directories": {
     "doc": "docs"

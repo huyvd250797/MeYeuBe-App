@@ -1,3 +1,7 @@
+# MeYeuBe V17.22.81 — Smart Notification Engine & Push Reliability
+
+**Bắt buộc cập nhật cả SQL migration và hai Supabase Edge Functions trước khi deploy frontend.** Cữ bú quá giờ = giờ bắt đầu bú gần nhất + khoảng cách cữ bú + số phút quá giờ. Xem `RELEASE_NOTES_V17.22.81.md` và `docs/NOTIFICATION_DEPLOYMENT_V17.22.81.md`.
+
 # MeYeuBe V17.22.80 — Milestone Dashboard Compact View
 
 Dashboard Hành trình lớn khôn chỉ hiển thị cột mốc gần nhất; thống kê kỹ năng giữ trong Xem tất cả. Không cần SQL migration. Xem RELEASE_NOTES_V17.22.80.md.

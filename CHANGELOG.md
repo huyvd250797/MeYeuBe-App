@@ -1,3 +1,8 @@
+## V17.22.81 — Smart Notification Engine & Push Reliability (2026-12-06)
+- Shared feed schedule for dashboard, alert center and Edge; live configuration preview.
+- Per-rule catch-up windows, post-claim freshness check, migration readiness guard, engine version and diagnostic rule labels.
+- Migration 1781 required; deploy both send-push and smart-alert-cron.
+
 ## V17.22.80 — Milestone Dashboard Compact View (2026-12-03)
 - Bỏ thống kê kỹ năng, dòng hồ sơ và nhắc xem lại khỏi card Dashboard. Giữ cột mốc gần nhất, liên kết chi tiết và Xem tất cả.
 - Không thay đổi dữ liệu hay module Hành trình lớn khôn.
