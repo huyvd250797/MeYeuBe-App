@@ -1,0 +1,54 @@
+{
+  "version": "17.22.82",
+  "build": "PASS Node 22.16.0",
+  "full_regression": "not run",
+  "live_supabase": false,
+  "real_iphone": false,
+  "results": [
+    {
+      "command": "node tests/milestone-navigation-v82.cjs",
+      "status": "PASS",
+      "output": "PASS first entry opens memories and clears filters before query\nPASS return from activities opens memories again\nPASS separate skill and overview tabs preserved\nPASS family switch and existing photos unchanged\nPASS existing detail entry and photo count\n"
+    },
+    {
+      "command": "node tests/milestone-memory-list-v82.cjs",
+      "status": "PASS",
+      "output": "PASS saved memory rendered from repository; photo count and existing detail navigation preserved (mock read).\n"
+    },
+    {
+      "command": "node tests/development-v79.cjs",
+      "status": "PASS",
+      "output": "PASS curated library IDs, source references, 12 ages and groups\nPASS calendar age and reference stage\nPASS canonical record mapping and date/time/review validation\nPASS repeated observations, latest state, family member isolation, legacy memory exclusion\nRESULT 4 PASS / 0 FAIL\n"
+    },
+    {
+      "command": "node tests/milestone-dashboard-v80.cjs",
+      "status": "PASS",
+      "output": "PASS compact result and navigation; no development summary or unfinished observation\nPASS newest achieved skill is shown\nPASS empty state and entry point retained\nPASS loading state unchanged\n"
+    },
+    {
+      "command": "node tests/notifications-v81.cjs",
+      "status": "PASS",
+      "output": "PASS 10:00 + 2h + 30m = 12:30\nPASS No early notification at 10:30, 12:00 or 12:29\nPASS Eligible exactly at 12:30\nPASS Late worker 12:46 still eligible\nPASS Bounded retry expires exactly 14:30\nPASS 12:29 feed cancels original reminder\nPASS Edited grace recalculates to 12:15\nPASS Cross midnight\nPASS Family offset shared for calculation\nPASS Future/cancelled events ignored\nPASS Deleted feed never triggers\nPASS Milk expiring catchup until expiry\nPASS Expired milk becomes separate alert\nPASS Appointment lead-time remains eligible until appointment\nPASS Actual worker sends due event\nPASS Same event / same device deduplicated\nPASS Second device independently receives one send\nPASS Post-claim source refresh cancels stale delivery\nPASS Failed source refresh does not send stale payload\nPASS Temporary transport failure is retryable\nPASS Retry uses original event key\nPASS TTL remains bounded\nPASS Missing migration blocks automated dispatch\nPASS Frontend and Edge rules byte-identical\nRESULT 24 PASS / 0 FAIL (mock RPC/transport; not live PostgreSQL or Web Push)\n(node:2685) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nMYB_PUSH_DELIVERY PUSH_SERVICE_UNAVAILABLE HTTP 503\n"
+    },
+    {
+      "command": "node tests/notifications-rules.cjs",
+      "status": "PASS",
+      "output": "PASS No early feed reminder\nPASS Exact configured minute sends without app state\nPASS Grace starts after next scheduled feed\nPASS Stale reminder at two hour window end suppressed\nPASS New feed cancels previous due reminder\nPASS Edited event time generates new delivery identity\nPASS Global switch stops automatic reminders\nPASS Per-rule disable honored\nPASS All device types off means none\nPASS Legacy empty list retains all types\nPASS ISO UTC milk expiry is not shifted by seven hours\nPASS Legacy local milk expiry has same instant\nPASS Consumed milk never sends\nPASS Discarded milk never sends\nPASS Expired native status triggers expiry rule\nPASS Different bags never collide by count\nPASS Active sleep uses configured hours\nPASS Ended sleep suppresses pending retry\nPASS Info severity appointment may be pushed if selected\nPASS Cancelled appointment not sent\nPASS Completed appointment not sent\nPASS Appointment not sent before configured lead time\nPASS Temperature comma decimal supported\nPASS New normal temperature cancels old warning\nPASS Vietnamese bytes decoded without losing accents\nPASS Correct Vietnamese and emoji preserved\nPASS Unrecoverable title uses readable Vietnamese\nPASS NFD Vietnamese normalized\nPASS Native date parsing rejects invalid date\nPASS Edge and browser use identical rule source\nPASS Notification literals are ASCII source, correct runtime Unicode\nPASS Zero lead-time tolerates seconds within scheduled minute\nPASS Legitimate Vietnamese name is not mistaken for mojibake\nRESULT 33 PASS / 0 FAIL\n"
+    },
+    {
+      "command": "node tests/service-worker.cjs",
+      "status": "PASS",
+      "output": "PASS Offline versioned module uses canonical cached JS\nPASS Offline versioned stylesheet uses canonical cached CSS\nPASS Missing module does not receive index HTML\nPASS Offline navigation retains app-shell fallback\nRESULT 4 PASS / 0 FAIL\n"
+    },
+    {
+      "command": "python tests/development-browser-v79.py",
+      "status": "PASS",
+      "output": "PASS Chromium: skill selection, fullscreen form, conflict preserves draft, repeated observations, child isolation, timeline preservation (mock writer).\n"
+    },
+    {
+      "command": "python3 release_check.py",
+      "status": "PASS",
+      "output": "Release structure and JavaScript syntax PASS — 17.22.82\n"
+    }
+  ]
+}

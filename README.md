@@ -1,3 +1,7 @@
+# MeYeuBe V17.22.82 — Milestone Memory Navigation Fix
+
+Mở Hành trình lớn khôn vào Kỷ niệm đã lưu, đặt lại bộ lọc khi vào, giữ ảnh và chi tiết hiện có. Không thay đổi database hoặc Edge Functions so với V17.22.81.
+
 # MeYeuBe V17.22.81 — Smart Notification Engine & Push Reliability
 
 **Bắt buộc cập nhật cả SQL migration và hai Supabase Edge Functions trước khi deploy frontend.** Cữ bú quá giờ = giờ bắt đầu bú gần nhất + khoảng cách cữ bú + số phút quá giờ. Xem `RELEASE_NOTES_V17.22.81.md` và `docs/NOTIFICATION_DEPLOYMENT_V17.22.81.md`.

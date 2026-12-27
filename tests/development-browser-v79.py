@@ -47,7 +47,7 @@ with sync_playwright() as p:
  assert page.evaluate("mybDevelopment.summary(db,'A').done")==1
  page.locator('#dmMember').select_option('B')
  assert page.evaluate("mybDevelopment.summary(db,'B').done")==0
- page.get_by_role('button',name='Hành trình',exact=True).click()
+ page.get_by_role('button',name='Kỷ niệm',exact=True).click()
  assert page.locator('#devLegacyTimeline').is_visible() or page.locator('#devLegacyTimeline').get_attribute('hidden') is None
  assert page.evaluate("db._planningMilestones[0].title")=='Kỷ niệm cũ'
  print('PASS Chromium: skill selection, fullscreen form, conflict preserves draft, repeated observations, child isolation, timeline preservation (mock writer).')

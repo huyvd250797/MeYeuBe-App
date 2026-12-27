@@ -1,3 +1,7 @@
+## V17.22.82 — Milestone Memory Navigation Fix (2026-12-27)
+- Mặc định mở Kỷ niệm, giữ kỹ năng và hoạt động ở tab riêng.
+- Đặt lại bộ lọc cũ khi mở trang; giữ nguyên nơi lưu ảnh.
+
 ## V17.22.81 — Smart Notification Engine & Push Reliability (2026-12-06)
 - Shared feed schedule for dashboard, alert center and Edge; live configuration preview.
 - Per-rule catch-up windows, post-claim freshness check, migration readiness guard, engine version and diagnostic rule labels.
