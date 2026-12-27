@@ -1,3 +1,7 @@
+## V17.22.83 — Milestone Premium Timeline UI (2026-12-27)
+- Premium month-grouped memory cards, saved photo previews, icon fallback, direct detail navigation and compact filters.
+- No database or Edge Function changes.
+
 ## V17.22.82 — Milestone Memory Navigation Fix (2026-12-27)
 - Mặc định mở Kỷ niệm, giữ kỹ năng và hoạt động ở tab riêng.
 - Đặt lại bộ lọc cũ khi mở trang; giữ nguyên nơi lưu ảnh.

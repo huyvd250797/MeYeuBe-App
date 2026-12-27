@@ -1,3 +1,7 @@
+## V17.22.83 — Milestone Premium Timeline UI
+- V17.22.84: Baby Food Safety Rules (planned).
+- V17.22.85: Milestone Gallery & Media Storage Integration (deferred).
+
 # Phiên bản hiện tại — V17.22.4 Khôi Phục Ảnh Theme Rõ Nét
 
 | Phiên bản | Tên bản nâng cấp | Nội dung | Trạng thái |

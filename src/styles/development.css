@@ -38,3 +38,36 @@
 html:has(#devMilestoneOverlay.show) .bottomNav{visibility:hidden!important;pointer-events:none!important}
 .dmDisclaimer a,.dmPanel a{color:var(--dm-accent);overflow-wrap:anywhere}
 @media(max-width:360px){.dmTabs{grid-template-columns:repeat(2,1fr)}.dmFilters{grid-template-columns:1fr}}
+/* V17.22.83 — premium memory timeline; semantic theme tokens, actual saved photos only. */
+#milestoneTimeline .dmMemoryHero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(125deg,var(--card),color-mix(in srgb,var(--brand) 20%,var(--card)));overflow:hidden;min-width:0}
+#milestoneTimeline .dmMemoryHero h2{font-size:21px;line-height:1.25;margin:0 0 6px;font-weight:800}
+#milestoneTimeline .dmMemoryHero p{font-size:13px;line-height:1.45;margin:0;color:var(--muted)}
+.dmMemoryHeroArt{flex:none;display:flex;align-items:center;font-size:34px;letter-spacing:-8px;padding-right:7px;transform:rotate(-8deg)}.dmMemoryHeroArt>span{font-size:40px}
+#milestoneTimeline .dmTabs button{border-radius:999px!important}
+#milestoneTimeline #dmNotice:empty{display:none}
+#devLegacyTimeline{--memory-line:color-mix(in srgb,var(--brand) 65%,var(--border));display:grid;gap:12px;min-width:0;padding-bottom:10px}
+#devLegacyTimeline .dmMemoryTools{display:grid;gap:8px}
+.dmMemoryToolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+#devLegacyTimeline .dmMemoryCategory{min-width:0;flex:1;margin:0!important}
+#devLegacyTimeline .dmMemoryCategory select{width:100%;margin:0!important;min-height:44px;font-size:14px;padding:8px 10px}
+#devLegacyTimeline #pmFilter[hidden]{display:none!important}
+#devLegacyTimeline .dmMemoryAdd{flex:none;width:auto!important;min-height:44px;padding:8px 12px!important;margin:0!important;font-size:13px!important;border-radius:12px!important;background:var(--brand)!important;color:var(--ds-on-brand)!important}
+.dmSrOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dmMemoryDates{font-size:13px;color:var(--muted);border:1px solid var(--border);border-radius:12px;padding:8px 12px}.dmMemoryDates summary{cursor:pointer;min-height:26px;line-height:26px}.dmMemoryDates[open] summary{margin-bottom:8px}
+.dmMemoryStatus{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}.dmMemoryStatus p{margin:0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+#devLegacyTimeline .dmMemoryReload{width:44px!important;min-width:44px;min-height:44px;margin:0!important;padding:4px!important;border:1px solid var(--border)!important;color:var(--text)!important;background:var(--card)!important;font-size:23px!important;border-radius:12px!important}
+.dmMemoryList{display:grid;gap:14px;min-width:0}.dmMemoryMonth{min-width:0}.dmMonthLabel{display:table;font-size:13px!important;line-height:1.4;margin:0 0 9px!important;padding:6px 12px;border:1px solid var(--memory-line);background:color-mix(in srgb,var(--brand) 18%,var(--card));color:var(--text);border-radius:999px;font-weight:700}
+.dmMemoryTrack{position:relative;display:grid;gap:8px;padding-left:18px}.dmMemoryTrack:before{content:"";position:absolute;left:5px;top:0;bottom:0;width:2px;background:var(--memory-line);border-radius:2px}
+#devLegacyTimeline .dmMemoryCard{--memory-tone:var(--ds-accent,var(--brand));position:relative;display:flex!important;align-items:center;gap:10px;width:100%!important;min-width:0;min-height:72px!important;margin:0!important;padding:10px!important;text-align:left!important;white-space:normal!important;background:var(--card)!important;color:var(--text)!important;border:1px solid var(--border)!important;border-radius:15px!important;box-shadow:none!important;transition:transform .16s ease,background .16s ease;-webkit-tap-highlight-color:transparent}
+#devLegacyTimeline .dmMemoryCard:before{content:"";position:absolute;left:-19px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:var(--brand);border:2px solid var(--bg);box-sizing:border-box}
+#devLegacyTimeline .dmMemoryCard:active{transform:scale(.985);background:color-mix(in srgb,var(--brand) 9%,var(--card))!important}
+#devLegacyTimeline .dmMemoryCard:focus-visible{outline:2px solid var(--ds-focus);outline-offset:2px}
+#devLegacyTimeline .dmMemoryCard.hasPhoto{padding:11px!important;background:linear-gradient(125deg,var(--card),color-mix(in srgb,var(--brand) 13%,var(--card)))!important;border-color:var(--memory-line)!important}
+#devLegacyTimeline .tone-feed{--memory-tone:#4486c2}#devLegacyTimeline .tone-pump{--memory-tone:#328b76}#devLegacyTimeline .tone-growth{--memory-tone:#328b76}#devLegacyTimeline .tone-development{--memory-tone:#9876c7}#devLegacyTimeline .tone-food{--memory-tone:#c78b3f}#devLegacyTimeline .tone-sleep{--memory-tone:#7b82c8}#devLegacyTimeline .tone-health{--memory-tone:#cf6b80}
+.dmMemoryArt{position:relative;display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--memory-tone) 17%,var(--card));font-size:26px;line-height:1}
+.hasPhoto .dmMemoryArt{width:78px;height:78px;border-radius:13px}.dmMemoryArt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.dmMemoryArt img[hidden]{display:none!important}
+.dmMemoryCopy{display:grid;gap:4px;flex:1;min-width:0;line-height:1.35}.dmMemoryCopy strong{font-size:15px;font-weight:750;overflow-wrap:anywhere;color:var(--text)}.dmMemoryMeta{font-size:12px;font-weight:400;color:var(--muted);overflow-wrap:anywhere}.dmMemoryNote{font-size:12px;font-weight:400;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.dmMemoryValue{justify-self:start;font-size:16px;font-weight:800;line-height:1.3;color:var(--ds-accent,var(--text));padding:2px 8px;background:color-mix(in srgb,var(--memory-tone) 14%,var(--card));border-radius:8px;font-variant-numeric:tabular-nums}
+.dmMemoryChevron{flex:none;font-size:24px;line-height:1;color:var(--muted);font-weight:500;padding:0 1px}.dmMemoryEmpty{padding:14px}
+@media(max-width:360px){#milestoneTimeline .dmMemoryHero{padding:12px}.dmMemoryHeroArt{font-size:28px}.dmMemoryHeroArt>span{font-size:30px}.dmMemoryTrack{padding-left:15px}#devLegacyTimeline .dmMemoryCard:before{left:-16px}.hasPhoto .dmMemoryArt{width:62px;height:62px}#devLegacyTimeline .dmMemoryCard{gap:8px;padding:8px!important}.dmMemoryCopy strong{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#devLegacyTimeline .dmMemoryCard{transition:none!important}#devLegacyTimeline .dmMemoryCard:active{transform:none}}

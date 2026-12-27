@@ -1,4 +1,4 @@
-# MeYeuBe V17.22.82 — Milestone Memory Navigation Fix
+# MeYeuBe V17.22.83 — Milestone Premium Timeline UI
 
 Mở Hành trình lớn khôn vào Kỷ niệm đã lưu, đặt lại bộ lọc khi vào, giữ ảnh và chi tiết hiện có. Không thay đổi database hoặc Edge Functions so với V17.22.81.
 

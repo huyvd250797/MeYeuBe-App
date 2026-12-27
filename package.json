@@ -1,7 +1,7 @@
 {
   "name": "me-yeu-be",
-  "version": "17.22.82",
-  "description": "MeYeuBe — Milestone Memory Navigation Fix",
+  "version": "17.22.83",
+  "description": "MeYeuBe — Milestone Premium Timeline UI",
   "main": "app.js",
   "directories": {
     "doc": "docs"
